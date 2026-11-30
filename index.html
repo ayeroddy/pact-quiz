@@ -51,6 +51,10 @@
     background:#fdfcf9;cursor:pointer;font-size:21px;line-height:1.35;min-height:60px;color:var(--ink);transition:border-color .12s,background .12s}
   .opt:hover{border-color:var(--blue)}
   .opt.sel{background:var(--yellow);border-color:var(--ink);font-weight:700}
+  /* Typeform feel: the chosen answer blinks twice, then the quiz moves on */
+  @keyframes optblink{0%,50%,100%{opacity:1}25%,75%{opacity:.3}}
+  .opt.blink{animation:optblink .5s linear}
+  @media(prefers-reduced-motion:reduce){.opt.blink{animation:none}}
   .opt input{width:26px;height:26px;accent-color:var(--ink);flex:0 0 26px}
   .backlink{display:inline-block;margin-top:20px;font-size:17px;color:var(--muted);cursor:pointer;background:none;border:0;font-family:var(--sans);text-decoration:underline}
   .fade-in{animation:fadein .3s ease}
@@ -348,11 +352,14 @@ function render(){
         const o = q.opts[Number(e.target.value)];
         if (o.excl && e.target.checked) host.querySelectorAll('.opt input').forEach(x=>{ if(x!==e.target){x.checked=false;x.closest('.opt').classList.remove('sel');} });
         else if (e.target.checked) host.querySelectorAll('.opt input').forEach(x=>{ if(q.opts[Number(x.value)].excl){x.checked=false;x.closest('.opt').classList.remove('sel');} });
-        e.target.closest('.opt').classList.toggle('sel', e.target.checked); return;
+        const el = e.target.closest('.opt'); el.classList.toggle('sel', e.target.checked);
+        el.classList.remove('blink'); if (e.target.checked){ void el.offsetWidth; el.classList.add('blink'); }
+        return;
       }
       host.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
-      e.target.closest('.opt').classList.add('sel');
-      setTimeout(()=>pick(Number(e.target.value)), 260);
+      e.target.closest('.opt').classList.add('sel', 'blink');
+      host.querySelectorAll('.opt input').forEach(x=>{ if (x !== e.target) x.disabled = true; });
+      setTimeout(()=>pick(Number(e.target.value)), 540);
     });
   });
 }
