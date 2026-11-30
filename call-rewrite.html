@@ -271,8 +271,8 @@ document.head.appendChild(s);
      the call box → the rest of the diagnosis. The video is one of 36 clips (pattern × silence × hook)
      picked by quiz-video.js from the result data; it streams from R2 via the worker's /watch/quiz/ route.
      The call box stays hidden until Catherine's invitation near the end of the clip (CLOSE_SEC), the end
-     of the clip, or a "Speak with an expert" click. Step 1 = the Clarity Call application (same questions
-     and POST /apply as apply.html), Step 2 = the GHL calendar, both inside the same box. Styled with the
+     of the clip, or a "Speak with an expert" click. Step 1 = ONE qualifying question, the investment one (the quiz already has the rest;
+     POST /apply), Step 2 = the Relationship Clarity Call [Q] calendar, both inside the same box. Styled with the
      card's own kit (the --sq-* tokens on .qr-card) so it reads as one piece. ============================ -->
 <style>
   /* HERO grid: result data + both next steps above the fold. Desktop = two columns, video on the right. */
@@ -462,61 +462,14 @@ document.head.appendChild(s);
           <h2>Talk it through with a PACT advisor. Leave with your first step.</h2>
           <p>It’s thirty minutes with a member of Catherine’s team, on your pattern, your silence and what you’ve already tried. You leave knowing what the first move is for your family, whether or not you ever join a program. Spouses are warmly welcome. No one can promise a particular outcome with your child, and no one will pressure you.</p>
           <div id="cb-startwrap">
-            <button class="qr-btn" id="cb-start" type="button"><span>Book my Clarity Call<small>A few quick questions first, about 60 seconds, then pick your time</small></span></button>
+            <button class="qr-btn" id="cb-start" type="button"><span>Book my Clarity Call<small>One quick question first, then pick your time</small></span></button>
             <p class="cb-trust">🔒 Private and confidential · reviewed by a real person on Catherine’s team · no obligation</p>
           </div>
         </div>
 
         <!-- Step 1: the Clarity Call application (same questions, scoring and POST /apply as apply.html) -->
         <form id="appform" hidden onsubmit="return submitApp(event)">
-          <div class="step" id="app-step">Step 1 of 2 · a few questions, about 60 seconds, so we match you with the right advisor</div>
-          <div class="q" data-name="relationship"><label class="title">How would you describe your relationship with your adult child right now?</label>
-            <div class="opts">
-              <label class="opt"><input type="radio" name="relationship" value="silence" data-pts="3"> Complete silence — no contact at all</label>
-              <label class="opt"><input type="radio" name="relationship" value="gatekeeper" data-pts="3"> A spouse or partner controls access to them</label>
-              <label class="opt"><input type="radio" name="relationship" value="cold" data-pts="2"> They respond, but it's cold or brief</label>
-              <label class="opt"><input type="radio" name="relationship" value="tense" data-pts="1"> We talk, but it's tense and fragile</label>
-            </div>
-          </div>
-          <div class="q" data-name="duration"><label class="title">How long has it been this way?</label>
-            <div class="opts">
-              <label class="opt"><input type="radio" name="duration" value="3y+" data-pts="3"> More than 3 years</label>
-              <label class="opt"><input type="radio" name="duration" value="1-3y" data-pts="3"> 1–3 years</label>
-              <label class="opt"><input type="radio" name="duration" value="6-12m" data-pts="2"> 6–12 months</label>
-              <label class="opt"><input type="radio" name="duration" value="<6m" data-pts="1"> Less than 6 months</label>
-            </div>
-          </div>
-          <div class="q" data-name="grandchildren"><label class="title">Are grandchildren involved?</label>
-            <div class="opts">
-              <label class="opt"><input type="radio" name="grandchildren" value="blocked" data-pts="3"> Yes — and we can't see them</label>
-              <label class="opt"><input type="radio" name="grandchildren" value="limited" data-pts="2"> Yes — contact is limited</label>
-              <label class="opt"><input type="radio" name="grandchildren" value="none" data-pts="0"> No grandchildren</label>
-            </div>
-          </div>
-          <div class="q" data-name="tried"><label class="title">What have you already tried?</label>
-            <div class="hint">Choose all that apply.</div>
-            <div class="opts">
-              <label class="opt"><input type="checkbox" name="tried" value="letters"> Letters, texts, or calls that went unanswered</label>
-              <label class="opt"><input type="checkbox" name="tried" value="therapy"> Therapy or counseling</label>
-              <label class="opt"><input type="checkbox" name="tried" value="gifts"> Gifts, visits, or invitations</label>
-              <label class="opt"><input type="checkbox" name="tried" value="waiting"> Giving them space and waiting</label>
-              <label class="opt"><input type="checkbox" name="tried" value="nothing"> Nothing yet — I don't want to make it worse</label>
-            </div>
-          </div>
-          <div class="q" data-name="together"><label class="title">Are you walking this alone, or with a spouse/partner?</label>
-            <div class="opts">
-              <label class="opt"><input type="radio" name="together" value="couple" data-pts="1"> With my spouse or partner</label>
-              <label class="opt"><input type="radio" name="together" value="solo" data-pts="0"> On my own</label>
-            </div>
-          </div>
-          <div class="q" data-name="readiness"><label class="title">If this call confirmed PACT was the right fit for your family, which best describes where you'd be?</label>
-            <div class="opts">
-              <label class="opt"><input type="radio" name="readiness" value="whatever-it-takes" data-pts="3"> Ready to move forward — whatever it takes to get my family back</label>
-              <label class="opt"><input type="radio" name="readiness" value="right-plan" data-pts="2"> Ready, if the plan is clearly right for our situation</label>
-              <label class="opt"><input type="radio" name="readiness" value="understand-investment" data-pts="1"> I'd need to understand the investment first</label>
-              <label class="opt"><input type="radio" name="readiness" value="exploring" data-pts="0"> Just exploring for now</label>
-            </div>
-          </div>
+          <div class="step" id="app-step">Step 1 of 2 · one question, then pick your time</div>
           <div class="q" data-name="money"><label class="title">PACT families invest several thousand dollars to work directly with Catherine Hickem in helping them reconnect with their adult child, depending on the support they need. If the call showed this was the right fit, where would you be?</label>
             <div class="opts">
               <label class="opt"><input type="radio" name="money" value="can-invest" data-pts="3"> We can invest in the right solution — that's not the obstacle</label>
@@ -525,16 +478,16 @@ document.head.appendChild(s);
               <label class="opt"><input type="radio" name="money" value="cant-invest" data-pts="0"> We can't invest anything right now</label>
             </div>
           </div>
-          <div class="q"><label class="title">Where should we send your call confirmation?</label>
+          <!-- Shown only on a device that does not already hold the quiz taker's name and email (a ?r= link opened
+               elsewhere). On the quiz device nothing is asked again; the booking form collects the phone number. -->
+          <div class="q" id="app-contact" hidden><label class="title">Where should we send your call confirmation?</label>
             <div class="row2">
-              <input type="text" id="fname" placeholder="First name" required autocomplete="given-name">
-              <input type="text" id="lname" placeholder="Last name" autocomplete="family-name">
+              <input type="text" id="fname" placeholder="First name" autocomplete="given-name">
+              <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
             </div>
-            <input type="email" id="email" placeholder="you@example.com" required autocomplete="email" style="margin-top:10px">
-            <input type="tel" id="phone" placeholder="Mobile — so our team can confirm your time" required autocomplete="tel" style="margin-top:10px">
           </div>
           <button class="qr-btn" id="subbtn" type="submit"><span>See available call times<small>Your answers go to Catherine’s team so they can prepare for your family</small></span></button>
-          <div class="err" id="err">Please answer every question above so we can match you with the right advisor.</div>
+          <div class="err" id="err">Please choose an answer above.</div>
           <p class="cb-trust">🔒 Private &amp; confidential · reviewed by a real human on Catherine's team</p>
         </form>
 
@@ -673,19 +626,19 @@ document.head.appendChild(s);
 <script>
 (function(){
   const API = 'https://pact-funnel-api.alex-f42.workers.dev';
-  const CAL = 'https://api.leadconnectorhq.com/widget/booking/Z23jeSuOjQWlKHY3Mrex';
-  const CAL_PRIORITY = 'https://api.leadconnectorhq.com/widget/booking/3lYJ3oxFvlVKjpxPPWYA';
+  // Relationship Clarity Call [Q]: the quiz applicants' own calendar (magenta, same closers as main; created Nov 30 2026)
+  const CAL = 'https://api.leadconnectorhq.com/widget/booking/erXCe41fFI0OjFkV0DsR';
   const SRC = 'quiz-call';
   // Seconds before the end of the clip when Catherine's invitation to book begins.
   // PENDING Chris: the exact invitation timestamp per clip (the clips are 3.6–3.8 min; RUP-HARD-H1 is shorter).
   const CLOSE_SEC = 60;
   const $ = id => document.getElementById(id);
   const v = $('qvvideo'), wrap = $('qvwrap'), sound = $('qvsound'), paused = $('qvpaused'), bar = $('qvprog');
-  let revealed = false, unmuted = false, quiz = null, pagePattern = '', known = null;
+  let revealed = false, unmuted = false, quiz = null, pagePattern = '', known = null, needContact = true;
 
-  // The quiz (same device) already asked four of the seven application questions. Map those answers onto the
-  // application's own values so the survey only asks what is still unknown: spouse, readiness, investment
-  // (Alex, Nov 30). Old saved results and ?r= links opened on another device carry no raw answers: all seven show.
+  // The survey is qualifying only (Alex, Nov 30): one question, the investment one. Nothing the quiz already
+  // has is asked again. When the quiz answers are on this device they are mapped onto the application's own
+  // values and sent along for the closer; on another device (?r= link) they are simply left out.
   function fromQuiz(q){
     const a = q && q.a; if (!a) return null;
     let relationship = ({ stopped:'silence', blocked:'silence', thin:'cold', strained:'tense' })[a.contact];
@@ -716,15 +669,10 @@ document.head.appendChild(s);
     if (dq()){ if (scroll) setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 40); return; }
     $('cb-startwrap').hidden = true; $('appform').hidden = false; $('qr-hero').classList.add('boxopen');
     known = fromQuiz(quiz);
-    if (known){ // only the three questions the quiz did not ask
-      ['relationship','duration','grandchildren','tried'].forEach(n => { const el = document.querySelector('#appform .q[data-name="' + n + '"]'); if (el) el.hidden = true; });
-      $('app-step').textContent = 'Step 1 of 2 · 3 quick questions, about 30 seconds, so we match you with the right advisor';
-    }
-    if (quiz){ // same device: the quiz gate already asked for these
-      if (quiz.first && !$('fname').value) $('fname').value = quiz.first;
-      if (quiz.email && !$('email').value) $('email').value = quiz.email;
-      if (quiz.phone && !$('phone').value) $('phone').value = quiz.phone;
-    }
+    // Name and email came from the quiz gate on this device: do not ask again. Another device has neither.
+    needContact = !(quiz && quiz.first && quiz.email);
+    $('app-contact').hidden = !needContact;
+    if (needContact && quiz && quiz.first && !$('fname').value) $('fname').value = quiz.first;
     if (scroll) setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
   }
 
@@ -772,31 +720,28 @@ document.head.appendChild(s);
 
   window.submitApp = async function(e){
     e.preventDefault();
-    const need = known ? ['together','readiness','money'] : ['relationship','duration','grandchildren','together','readiness','money'];
-    if (need.some(n => !val(n))){ $('err').style.display = 'block'; return false; }
+    const fail = msg => { $('err').textContent = msg; $('err').style.display = 'block'; return false; };
+    if (!val('money')) return fail('Please choose an answer above.');
+    const first = needContact ? $('fname').value.trim() : quiz.first;
+    const email = needContact ? $('email').value.trim() : quiz.email;
+    if (!first || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please add your first name and email so we can confirm your call.');
     $('err').style.display = 'none';
     const answers = known
       ? { relationship: known.relationship, duration: known.duration, grandchildren: known.grandchildren, tried: known.tried }
-      : { relationship: val('relationship'), duration: val('duration'), grandchildren: val('grandchildren') || '',
-          tried: [...document.querySelectorAll('input[name=tried]:checked')].map(c => c.value) };
-    answers.together = val('together') || ''; answers.readiness = val('readiness'); answers.money = val('money');
-    const severity = known ? known.severity : pts('relationship') + pts('duration') + pts('grandchildren');
+      : {};
+    answers.money = val('money');
     const payload = {
-      first_name: $('fname').value.trim(), last_name: $('lname').value.trim(),
-      email: $('email').value.trim(), phone: $('phone').value.trim(),
+      first_name: first, last_name: '', email, phone: (quiz && quiz.phone) || '',
       src: SRC, answers,
-      score: severity + pts('together') + pts('readiness') + pts('money'),
-      severity,
+      score: (known ? known.severity : 0) + pts('money'),
       qualified: val('money') !== 'cant-invest',
     };
+    if (known) payload.severity = known.severity;
     const btn = $('subbtn'); btn.disabled = true; btn.textContent = 'One moment…';
-    // The worker decides the calendar: P1 leads get the priority roster if it has a slot within 72h; everyone else → main.
-    let route = 'main';
+    // /apply records the answer, the tags and the App fields. Every qualified quiz applicant books on the quiz
+    // calendar (CAL), so the worker's main/priority route is not used here.
     if (window.LIVE){
-      try{
-        const r = await fetch(API + '/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        route = (await r.json()).route || 'main';
-      }catch(err){}
+      try{ await fetch(API + '/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); }catch(err){}
     }
     $('appform').hidden = true;
     if (!payload.qualified){ // no calendar, and no Lead/conversion events (they would teach the ad platforms to find more who can't invest)
@@ -811,8 +756,8 @@ document.head.appendChild(s);
     }
     $('ap-name').textContent = payload.first_name;
     // Pass the applicant through so the GHL booking form arrives prefilled — they only pick a time and confirm.
-    const pre = new URLSearchParams({ first_name: payload.first_name, last_name: payload.last_name || '', email: payload.email, phone: payload.phone }).toString();
-    $('calframe').src = (route === 'priority' ? CAL_PRIORITY : CAL) + '?' + pre;
+    const who = { first_name: payload.first_name, email: payload.email }; if (payload.phone) who.phone = payload.phone;
+    $('calframe').src = CAL + '?' + new URLSearchParams(who).toString();
     $('approved').hidden = false;
     setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     return false;
