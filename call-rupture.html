@@ -293,6 +293,7 @@ document.head.appendChild(s);
   .qr-step .qr-btn small{font-size:15.5px;margin-top:2px}
   .qr-step .qr-btn::after{flex-basis:46px;height:46px}
   .qr-card .show-m{display:none}
+  .qr-card [hidden]{display:none!important}
   /* narrow two-column widths: the graph keeps only its end labels so they don't collide */
   @media(max-width:899px){.qr-hero .qr-bands span:nth-child(2),.qr-hero .qr-bands span:nth-child(3){display:none}}
   /* portrait player: the result clips are 9:16 */
@@ -342,31 +343,41 @@ document.head.appendChild(s);
   .qr-card .callbox .done p{text-align:center;color:var(--sq-body);font-size:16.5px;max-width:560px;margin:0 auto 16px}
   .calframe{width:100%;min-height:760px;border:0;border-radius:16px;background:#fff}
   @media(max-width:600px){.callbox{padding:18px 14px;border-radius:14px}.callbox .row2{grid-template-columns:1fr}}
-  /* Phone: data, pattern line, then the two steps beside a small video; the reassurance note drops under them. */
+  /* Phone: data, pattern line, 1 watch (wide video preview), 2 book (full-width button), then the reassurance note. */
   @media(max-width:699px){
     .wrap{padding:0 12px}
-    .qr-hero{grid-template-columns:minmax(0,1fr) 128px;column-gap:12px;grid-template-areas:"d1 d1" "line line" "steps video" "note note"}
-    .qr-hero .qv-player{height:auto;min-height:0;width:128px;border-radius:14px;border-width:2px}
-    .qr-hero .qr-love{font-size:17px;margin-bottom:6px}
-    .qr-hero .qr-score{font-size:22px;margin-bottom:8px}
-    .qr-hero .qr-h{font-size:25px;margin:2px 0 12px}
-    .qr-card .qr-hero .qr-note{font-size:15.5px;margin:12px 0 0}
-    .qr-steps{border-top:0;padding-top:0;gap:10px}
+    .qr-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"d1" "line" "s1" "video" "s2" "note"}
+    .qr-steps{display:contents}
+    .qr-step:first-child{grid-area:s1;margin-bottom:8px}
+    .qr-step:last-child{grid-area:s2;margin-top:10px;align-items:center}
     .qr-step{grid-template-columns:24px minmax(0,1fr);gap:8px}
-    .qr-stepn{width:24px;height:24px;font-size:13.5px}
-    .qr-card .qr-step p{font-size:15.5px;line-height:1.38}
-    .qr-step .qr-btn{font-size:17px;padding:6px 6px 6px 14px;gap:8px;margin-top:6px}
-    .qr-step .qr-btn::after{flex-basis:36px;height:36px;background-size:18px 18px}
+    .qr-stepn{width:24px;height:24px;font-size:13.5px;margin-top:0}
+    .qr-card .qr-step p{font-size:16px;line-height:1.3}
+    .qr-step:last-child p{display:none}
+    .qr-step .qr-btn{font-size:20px;padding:7px 7px 7px 20px;margin:0;max-width:none}
+    .qr-step .qr-btn::after{flex-basis:42px;height:42px}
+    .qr-hero .qr-love{font-size:17px;margin-bottom:6px}
+    .qr-hero .qr-score{font-size:20px;margin-bottom:8px}
+    .qr-hero .qr-h{font-size:25px;margin:2px 0 10px}
+    .qr-card .qr-hero .qr-note{font-size:15.5px;margin:12px 0 0}
     .qr-card .hide-m{display:none}.qr-card .show-m{display:inline}
-    /* small preview: keep Catherine's face and the captions clear, sound button at the bottom */
-    .qr-hero:not(.playing) .qv-sound{justify-content:flex-end;padding:6px 4px 12px;background:linear-gradient(transparent 55%,rgba(0,0,0,.55))}
-    .qr-hero:not(.playing) .qv-badge{padding:9px;border-radius:50%}
-    .qr-hero:not(.playing) .qv-badge svg{width:22px;height:22px}
-    .qr-hero:not(.playing) .qv-badge-t{display:none}
-    .qr-hero:not(.playing) .qv-sub{font-size:12.5px;margin-top:5px}
-    /* first tap: the video takes the full width and the steps drop under it */
-    .qr-hero.playing{grid-template-columns:minmax(0,1fr);grid-template-areas:"d1" "line" "video" "steps" "note"}
-    .qr-hero.playing .qv-player{width:100%;max-width:380px;max-height:72vh;margin:4px auto 12px;justify-self:center}
+    /* preview: a wide crop of the portrait clip (her face and the captions), so it reads as a video player */
+    /* height follows the visible screen so the book button stays on the first screen on short phones too */
+    .qr-hero .qv-player{width:100%;height:clamp(160px,calc(100vh - 472px),230px);height:clamp(160px,calc(100svh - 472px),230px);
+      min-height:0;max-width:none;aspect-ratio:auto;border-radius:16px}
+    .qr-hero:not(.playing) .qv-player video{object-position:50% 36%}
+    /* sound button in the top corner, so her whole face (and her lips moving) stays visible */
+    .qr-hero:not(.playing) .qv-sound{justify-content:flex-start;align-items:flex-start;padding:10px;background:none}
+    .qr-hero:not(.playing) .qv-badge{font-size:14px;padding:9px 16px;gap:8px}
+    .qr-hero:not(.playing) .qv-badge svg{width:20px;height:20px}
+    .qr-hero:not(.playing) .qv-sub{display:none}
+    /* first tap: the video opens to its full portrait size, and the book button pins to the bottom of the screen
+       so the next step stays in view while they watch (it returns to the page once the survey is open) */
+    .qr-hero.playing .qv-player{height:auto;aspect-ratio:9/16;max-width:380px;max-height:calc(100vh - 96px);max-height:calc(100svh - 96px);margin:0 auto 12px;justify-self:center}
+    .qr-hero.playing .qr-step:first-child,.qr-hero.playing .qr-step .qr-stepn{display:none}
+    .qr-hero.playing .qr-step:last-child{display:block;margin:0}
+    .qr-hero.playing:not(.boxopen) #qv-cta{position:fixed;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));z-index:30;
+      width:auto;border:2px solid var(--sq-ink);box-shadow:0 12px 34px rgba(0,0,0,.45)}
   }
   .expert-cta{margin:34px auto 0}
   footer{padding-bottom:40px}
@@ -438,7 +449,7 @@ document.head.appendChild(s);
       </div>
       <div class="qr-steps" id="qr-steps">
         <div class="qr-step"><span class="qr-stepn">1</span>
-          <p><b>Watch this now →</b> Catherine recorded it for parents in <span id="qv-pat">your pattern</span><span class="hide-m"><span id="qv-sil"></span>. Under four minutes</span>. Tap the video for sound.</p></div>
+          <p><b>Watch this now<span class="hide-m"> →</span><span class="show-m">.</span></b> Catherine recorded it for parents in <span id="qv-pat">your pattern</span><span class="hide-m"><span id="qv-sil"></span>. Under four minutes. Tap the video for sound</span>.</p></div>
         <div class="qr-step"><span class="qr-stepn">2</span>
           <div><p><b>Then book your call.</b></p>
             <a class="qr-btn expert" id="qv-cta" href="#callbox"><span><span class="hide-m">Book my free Clarity Call</span><span class="show-m">Book my free call</span><small class="hide-m">30 minutes on Zoom with a PACT advisor · spouses welcome</small></span></a></div></div>
@@ -691,7 +702,7 @@ document.head.appendChild(s);
   const DQ_KEY = 'wh_call_dq';
   function dq(){ try { const t = Number(localStorage.getItem(DQ_KEY)); return !!t && Date.now() - t < 30 * 864e5; } catch(e){ return false; } }
   function showReceived(name){
-    $('cb-intro').hidden = true; $('appform').hidden = true;
+    $('cb-intro').hidden = true; $('appform').hidden = true; $('qr-hero').classList.add('boxopen');
     $('rc-name').textContent = name || (quiz && quiz.first) || 'friend';
     $('received').hidden = false;
   }
@@ -703,7 +714,7 @@ document.head.appendChild(s);
   function openSurvey(scroll){
     reveal(false);
     if (dq()){ if (scroll) setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 40); return; }
-    $('cb-startwrap').hidden = true; $('appform').hidden = false;
+    $('cb-startwrap').hidden = true; $('appform').hidden = false; $('qr-hero').classList.add('boxopen');
     known = fromQuiz(quiz);
     if (known){ // only the three questions the quiz did not ask
       ['relationship','duration','grandchildren','tried'].forEach(n => { const el = document.querySelector('#appform .q[data-name="' + n + '"]'); if (el) el.hidden = true; });
