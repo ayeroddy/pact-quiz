@@ -409,7 +409,7 @@ document.head.appendChild(s);
 
         <!-- Step 1: the Clarity Call application (same questions, scoring and POST /apply as apply.html) -->
         <form id="appform" hidden onsubmit="return submitApp(event)">
-          <div class="step">Step 1 of 2 · a few questions, about 60 seconds, so we match you with the right advisor</div>
+          <div class="step" id="app-step">Step 1 of 2 · a few questions, about 60 seconds, so we match you with the right advisor</div>
           <div class="q" data-name="relationship"><label class="title">How would you describe your relationship with your adult child right now?</label>
             <div class="opts">
               <label class="opt"><input type="radio" name="relationship" value="silence" data-pts="3"> Complete silence — no contact at all</label>
@@ -622,15 +622,45 @@ document.head.appendChild(s);
   const CLOSE_SEC = 60;
   const $ = id => document.getElementById(id);
   const v = $('qvvideo'), wrap = $('qvwrap'), sound = $('qvsound'), paused = $('qvpaused'), bar = $('qvprog');
-  let revealed = false, unmuted = false, quiz = null;
+  let revealed = false, unmuted = false, quiz = null, pagePattern = '', known = null;
+
+  // The quiz (same device) already asked four of the seven application questions. Map those answers onto the
+  // application's own values so the survey only asks what is still unknown: spouse, readiness, investment
+  // (Alex, Nov 30). Old saved results and ?r= links opened on another device carry no raw answers: all seven show.
+  function fromQuiz(q){
+    const a = q && q.a; if (!a) return null;
+    let relationship = ({ stopped:'silence', blocked:'silence', thin:'cold', strained:'tense' })[a.contact];
+    const durPts = ({ '<6m':1, '6-12m':2, '1-3y':3, '3y+':3 })[a.duration];
+    if (!relationship || !durPts) return null;
+    // New Household = replies come through the partner. It only relabels a silence (same routing weight).
+    if (relationship === 'silence' && pagePattern === 'The New Household') relationship = 'gatekeeper';
+    const grandchildren = (a.situation || []).includes('grandchildren') ? 'blocked' : 'none';
+    const TRIED = { letter:'letters', space:'waiting' }; // the rest already share the application's names
+    return { relationship, duration:a.duration, grandchildren, tried:(a.tried || []).map(t => TRIED[t] || t),
+      severity: ({ silence:3, gatekeeper:3, cold:2, tense:1 })[relationship] + durPts + (grandchildren === 'blocked' ? 3 : 0) };
+  }
+  // "We can't invest anything right now" is remembered on this device for 30 days, so a reload can't re-open the calendar.
+  const DQ_KEY = 'wh_call_dq';
+  function dq(){ try { const t = Number(localStorage.getItem(DQ_KEY)); return !!t && Date.now() - t < 30 * 864e5; } catch(e){ return false; } }
+  function showReceived(name){
+    $('cb-intro').hidden = true; $('appform').hidden = true;
+    $('rc-name').textContent = name || (quiz && quiz.first) || 'friend';
+    $('received').hidden = false;
+  }
 
   function reveal(scroll){
-    if (!revealed){ revealed = true; $('callbox').hidden = false; const c = $('qv-cta'); if (c) c.hidden = true; }
+    if (!revealed){ revealed = true; $('callbox').hidden = false; const c = $('qv-cta'); if (c) c.hidden = true; if (dq()) showReceived(); }
     if (scroll) setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
   }
   function openSurvey(scroll){
     reveal(false);
+    if (dq()){ if (scroll) setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 40); return; }
     $('cb-startwrap').hidden = true; $('appform').hidden = false;
+    known = fromQuiz(quiz);
+    if (known){ // only the three questions the quiz did not ask
+      ['relationship','duration','grandchildren','tried'].forEach(n => { const el = document.querySelector('#appform .q[data-name="' + n + '"]'); if (el) el.hidden = true; });
+      $('app-step').textContent = 'Step 1 of 2 · 3 quick questions, about 30 seconds, so we match you with the right advisor';
+    }
     if (quiz){ // same device: the quiz gate already asked for these
       if (quiz.first && !$('fname').value) $('fname').value = quiz.first;
       if (quiz.email && !$('email').value) $('email').value = quiz.email;
@@ -641,7 +671,7 @@ document.head.appendChild(s);
 
   // The result data (quiz-result.js) picks the clip: pattern (fixed per page) + silence + hook.
   document.addEventListener('quiz-result', e => {
-    const d = e.detail.data; quiz = d;
+    const d = e.detail.data; quiz = d; pagePattern = e.detail.pattern;
     $('qv-pat').textContent = e.detail.pattern.replace(/^The /, 'the ') + ' pattern';
     $('qv-sil').textContent = e.detail.silence ? ' with ' + e.detail.silence : '';
     if (d && d.track === 'strained'){ // strained parents get the training recommendation instead (quiz-result.js): no video, no call box
@@ -680,19 +710,21 @@ document.head.appendChild(s);
 
   window.submitApp = async function(e){
     e.preventDefault();
-    if (['relationship','duration','grandchildren','together','readiness','money'].some(n => !val(n))){ $('err').style.display = 'block'; return false; }
+    const need = known ? ['together','readiness','money'] : ['relationship','duration','grandchildren','together','readiness','money'];
+    if (need.some(n => !val(n))){ $('err').style.display = 'block'; return false; }
     $('err').style.display = 'none';
-    const answers = {
-      relationship: val('relationship'), duration: val('duration'), readiness: val('readiness'),
-      grandchildren: val('grandchildren') || '', together: val('together') || '', money: val('money'),
-      tried: [...document.querySelectorAll('input[name=tried]:checked')].map(c => c.value),
-    };
+    const answers = known
+      ? { relationship: known.relationship, duration: known.duration, grandchildren: known.grandchildren, tried: known.tried }
+      : { relationship: val('relationship'), duration: val('duration'), grandchildren: val('grandchildren') || '',
+          tried: [...document.querySelectorAll('input[name=tried]:checked')].map(c => c.value) };
+    answers.together = val('together') || ''; answers.readiness = val('readiness'); answers.money = val('money');
+    const severity = known ? known.severity : pts('relationship') + pts('duration') + pts('grandchildren');
     const payload = {
       first_name: $('fname').value.trim(), last_name: $('lname').value.trim(),
       email: $('email').value.trim(), phone: $('phone').value.trim(),
       src: SRC, answers,
-      score: pts('relationship') + pts('duration') + pts('grandchildren') + pts('together') + pts('readiness') + pts('money'),
-      severity: pts('relationship') + pts('duration') + pts('grandchildren'),
+      score: severity + pts('together') + pts('readiness') + pts('money'),
+      severity,
       qualified: val('money') !== 'cant-invest',
     };
     const btn = $('subbtn'); btn.disabled = true; btn.textContent = 'One moment…';
@@ -706,8 +738,8 @@ document.head.appendChild(s);
     }
     $('appform').hidden = true;
     if (!payload.qualified){ // no calendar, and no Lead/conversion events (they would teach the ad platforms to find more who can't invest)
-      $('rc-name').textContent = payload.first_name || 'friend';
-      $('received').hidden = false;
+      try { localStorage.setItem(DQ_KEY, String(Date.now())); } catch(err){}
+      showReceived(payload.first_name);
       setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
       return false;
     }

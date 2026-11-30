@@ -31,10 +31,10 @@
   /* header above Q1 */
   .head{padding:14px 0 2px;text-align:center}
   .kicker{font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:10px}
-  .head h1{font-size:clamp(40px,6.4vw,58px);line-height:1.06;letter-spacing:-.015em;margin:0 auto 16px;max-width:720px}
+  .head h1{font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.015em;margin:0 auto 16px;max-width:780px}
   .head h1 em{font-style:normal;background:linear-gradient(transparent 56%,var(--yellow) 56% 90%,transparent 90%);padding:0 .08em;margin:0 -.08em}
   .head p{font-size:21px;line-height:1.45;max-width:600px;margin:0 auto}
-  @media(min-width:760px){.head h1{font-size:48px;max-width:600px}}
+  @media(min-width:760px){.head h1{font-size:40px;max-width:780px}}
 
   /* progress */
   .progress{position:sticky;top:0;z-index:5;background:var(--cream);padding:10px 0 8px}
@@ -103,7 +103,7 @@
     .wrap{padding:0 12px}
     .top{padding:8px 0}.mark{width:28px;height:28px}.lockup{font-size:15.5px;gap:8px}
     .top{padding:10px 0;font-size:16px}.head{padding:18px 0 2px}.kicker{font-size:12.5px;letter-spacing:.08em;margin-bottom:12px}
-    .head h1{font-size:35px;line-height:1.08;margin-bottom:16px}.head p{font-size:19.5px;line-height:1.42}
+    .head h1{font-size:27px;line-height:1.1;margin-bottom:12px}.head p{font-size:18px;line-height:1.4}
     .progress{padding:8px 0 6px}.progress .meta{font-size:14px;margin-bottom:5px}.bar{height:8px}
     .card{padding:18px 16px;border-radius:20px;margin:10px 0}
     .qtitle{font-size:26px;line-height:1.14;margin-bottom:4px}.qhint{font-size:16.5px;margin-bottom:10px}
@@ -160,9 +160,9 @@ document.head.appendChild(s);
 
 <div class="wrap" id="quiz">
   <div class="head" id="head">
-    <div class="kicker">2-minute quiz · Catherine Hickem, L.C.S.W.</div>
-    <h1>Your Child’s Silence Is One of <em>Six Kinds.</em></h1>
-    <p>The apology letter that heals one of them makes two others worse. Twelve questions tell you which silence your family is in, and the first step that fits it.</p>
+    <div class="kicker">Free quiz · Catherine Hickem, L.C.S.W.</div>
+    <h1>Take Our 2-Minute Quiz to Find Out the <em>Exact Kind of Estrangement</em> You’re In With Your Adult Child.</h1>
+    <p>There are six kinds, and the apology letter that heals one makes two others worse. Answer 12 quick questions to see which one your family is in and the first step that fits it. Start with question 1 below.</p>
   </div>
   <div class="progress"><div class="meta"><span id="qcount"></span><span id="qpct"></span></div><div class="bar"><i id="qbar"></i></div></div>
   <div id="qhost"></div>
@@ -411,7 +411,9 @@ async function submitGate(e){
   const hook = Math.random() < 0.5 ? 'H1' : 'H2';
   // email/phone stay on this device only (never in a URL): the call page prefills its application with them.
   const result = { r, first:fname, email, phone:$('g-phone').value.trim(), hook, who:res.who, track:res.track, pattern:res.pattern, silence:res.silence,
-    safety:res.safety, band:res.band, goal:state.answers.goal || '', ts:Date.now() };
+    safety:res.safety, band:res.band, goal:state.answers.goal || '', ts:Date.now(),
+    // the four answers the Clarity Call application would otherwise ask again (call page maps them, same device only)
+    a:{ contact:state.answers.contact, duration:state.answers.duration, tried:state.answers.tried || [], situation:state.answers.situation || [] } };
   try{ localStorage.setItem('wh_quiz', JSON.stringify(result)); }catch(err){}
 
   if (window.LIVE){
