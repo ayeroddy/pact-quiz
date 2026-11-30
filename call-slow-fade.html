@@ -341,7 +341,10 @@ document.head.appendChild(s);
   .callbox .err{color:#b5352a;font-size:15px;margin-top:10px;display:none;text-align:center}
   .callbox .done h2{font-family:var(--sq-serif);font-weight:800;color:var(--sq-ink);font-size:clamp(22px,3.4vw,28px);line-height:1.2;text-align:center;margin:0 0 10px}
   .qr-card .callbox .done p{text-align:center;color:var(--sq-body);font-size:16.5px;max-width:560px;margin:0 auto 16px}
-  .calframe{width:100%;min-height:760px;border:0;border-radius:16px;background:#fff}
+  /* The booking widget is resized to its full content height by GHL's embed script (see submitApp), so the whole
+     calendar and the Schedule Meeting button show with no inner scrollbar. 760px is only the fallback if that script fails. */
+  .calframe{width:100%;min-height:760px;border:0;border-radius:16px;background:#fff;display:block}
+  .calframe.sized{min-height:0}
   @media(max-width:600px){.callbox{padding:18px 14px;border-radius:14px}.callbox .row2{grid-template-columns:1fr}}
   /* Phone: data, pattern line, 1 watch (wide video preview), 2 book (full-width button), then the reassurance note. */
   @media(max-width:699px){
@@ -755,9 +758,16 @@ document.head.appendChild(s);
       try{ gtag('set','user_data',{email:payload.email,phone_number:payload.phone}); gtag('event','conversion',{'send_to':'AW-18385634480/KAjGCJfLwOAcELCJ-r5E'}); }catch(err){}
     }
     $('ap-name').textContent = payload.first_name;
+    // booked.html (where the [Q] calendar sends them after booking) greets them by name and fires the Schedule pixel with this email's dedupe id.
+    try { localStorage.setItem('wh_call', JSON.stringify({ first: payload.first_name, email: payload.email, ts: Date.now() })); } catch(err){}
     // Pass the applicant through so the GHL booking form arrives prefilled — they only pick a time and confirm.
     const who = { first_name: payload.first_name, email: payload.email }; if (payload.phone) who.phone = payload.phone;
-    $('calframe').src = CAL + '?' + new URLSearchParams(who).toString();
+    const cal = $('calframe');
+    cal.src = CAL + '?' + new URLSearchParams(who).toString();
+    // GHL's own embed script (iframe-resizer): grows the frame to the widget's full height on every step, so the
+    // calendar, the time list and the Schedule Meeting button are all visible without scrolling inside the frame.
+    new MutationObserver(() => { if (cal.style.height) cal.classList.add('sized'); }).observe(cal, { attributes: true, attributeFilter: ['style'] });
+    if (!window.__ghlEmbed){ window.__ghlEmbed = true; const sc = document.createElement('script'); sc.src = 'https://link.msgsndr.com/js/form_embed.js'; document.body.appendChild(sc); }
     $('approved').hidden = false;
     setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     return false;
