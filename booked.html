@@ -302,7 +302,21 @@ document.head.appendChild(s);
 </style>
 <style>
   .bk-card{margin-top:14px}
-  .bk-video{border:2.5px solid var(--sq-ink);border-radius:18px;overflow:hidden;background:#000;box-shadow:0 22px 44px -18px rgba(0,0,0,.55);margin:6px 0 4px}
+  .bk-video{position:relative;aspect-ratio:16/9;cursor:pointer;border:2.5px solid var(--sq-ink);border-radius:18px;overflow:hidden;background:#000;box-shadow:0 22px 44px -18px rgba(0,0,0,.55);margin:6px 0 4px}
+  .bk-video video{display:block;width:100%;height:100%;object-fit:cover}
+  .bk-sound{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.4);z-index:3;transition:opacity .25s;padding:16px;text-align:center}
+  .bk-sound.off{opacity:0;pointer-events:none}
+  .bk-badge{background:var(--sq-yellow);color:var(--sq-ink);border:2px solid var(--sq-ink);font-weight:800;font-size:clamp(15px,2.2vw,18px);padding:13px 22px;border-radius:999px;white-space:nowrap;
+    box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;align-items:center;gap:12px;animation:bkpulse 1.6s ease-in-out infinite;font-family:var(--sq-sans);text-transform:uppercase;letter-spacing:.03em}
+  .bk-badge svg{width:26px;height:26px;flex:none}
+  .bk-sub{margin-top:12px;color:#fff;font-weight:700;font-size:clamp(13px,1.9vw,16px);text-shadow:0 2px 8px rgba(0,0,0,.6)}
+  .bk-paused{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:2;background:rgba(0,0,0,.35)}
+  .bk-paused span{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+  .bk-paused svg{width:32px;height:32px;margin-left:6px}
+  .bk-bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.22);z-index:2}
+  .bk-bar i{display:block;height:100%;width:0;background:var(--sq-yellow)}
+  @keyframes bkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  @media(prefers-reduced-motion:reduce){.bk-badge{animation:none}}
   .bk-steps{display:grid;gap:16px;margin:4px 0 0}
   .bk-step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
   .bk-n{width:34px;height:34px;border-radius:50%;background:var(--sq-ink);color:var(--sq-yellow);font-family:var(--sq-serif);font-weight:800;font-size:17px;
@@ -313,7 +327,7 @@ document.head.appendChild(s);
   .bk-list{margin:0;padding-left:22px}
   .bk-list li{margin:0 0 10px;line-height:1.5}
   .bk-list b{color:var(--sq-ink)}
-  @media(max-width:600px){.bk-step{grid-template-columns:28px minmax(0,1fr);gap:10px}.bk-n{width:28px;height:28px;font-size:15px}.qr-card .bk-step p{font-size:17.5px}}
+  @media(max-width:600px){.bk-step{grid-template-columns:28px minmax(0,1fr);gap:10px}.bk-n{width:28px;height:28px;font-size:15px}.qr-card .bk-step p{font-size:17.5px}.bk-video{margin-left:-38px}}  /* phone: the video runs the full card width, under the number */
 </style>
 <div class="wrap">
   <div class="qr-card bk-card">
@@ -322,8 +336,18 @@ document.head.appendChild(s);
     <div class="bk-steps">
       <div class="bk-step"><span class="bk-n">1</span><div>
         <p><b>Watch this message from Catherine now.</b> Under three minutes. It makes your call go further.</p>
-        <!-- The post-booking video every RCC booker sees (Wistia ukhhw6wiwf, same as the standard post-booking page). -->
-        <div class="bk-video"><div class="wistia_responsive_padding" style="padding:56.25% 0 0 0;position:relative"><div class="wistia_responsive_wrapper" style="height:100%;left:0;position:absolute;top:0;width:100%"><div class="wistia_embed wistia_async_ukhhw6wiwf videoFoam=true" style="height:100%;position:relative;width:100%">&nbsp;</div></div></div></div>
+        <!-- The post-booking video every RCC booker sees, hosted by us (same film as Wistia ukhhw6wiwf, 2:35). It streams from R2
+             through the worker's /watch/quiz/ route like the result clips. Moving thumbnail = it plays muted on a loop;
+             the first tap restarts it from the top with sound. -->
+        <div class="bk-video" id="bkwrap">
+          <video id="bkvideo" autoplay muted loop playsinline preload="metadata" poster="assets/booked-poster.jpg" src="https://pact-funnel-api.alex-f42.workers.dev/watch/quiz/POST-BOOKING.mp4"></video>
+          <div class="bk-sound" id="bksound">
+            <div class="bk-badge"><svg viewBox="0 0 24 24" fill="#0d0d0d"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg><span>Tap for sound</span></div>
+            <div class="bk-sub">Tap to hear Catherine’s message.</div>
+          </div>
+          <div class="bk-paused" id="bkpaused"><span><svg viewBox="0 0 24 24" fill="#0d0d0d"><path d="M8 5v14l11-7z"/></svg></span></div>
+          <div class="bk-bar"><i id="bkprog"></i></div>
+        </div>
       </div></div>
       <div class="bk-step"><span class="bk-n">2</span><div>
         <p><b>Find your Zoom link.</b> It is on its way to your email and your phone. Add the call to your calendar so it doesn’t slip.</p>
@@ -343,8 +367,6 @@ document.head.appendChild(s);
     </div>
   </div>
 </div>
-<script src="https://fast.wistia.com/embed/medias/ukhhw6wiwf.jsonp" async></script>
-<script src="https://fast.wistia.com/assets/external/E-v1.js" async></script>
 
 <!-- ======================= VIDEO TESTIMONIALS ======================= -->
 <section>
@@ -425,6 +447,14 @@ document.head.appendChild(s);
       try { fbq('track','Schedule',{content_name:'Relationship Clarity Call [Q]'},{eventID:id}); localStorage.setItem('wh_sched', id); } catch(e){}
     });
   }
+  // Post-booking video: plays muted on a loop as a moving thumbnail. First tap restarts it with sound; later taps pause/play.
+  var v = document.getElementById('bkvideo'), wrap = document.getElementById('bkwrap'), paused = document.getElementById('bkpaused'), heard = false;
+  wrap.addEventListener('click', function(){
+    if (!heard){ heard = true; v.loop = false; v.currentTime = 0; v.muted = false; v.volume = 1; document.getElementById('bksound').classList.add('off'); v.play().catch(function(){}); return; }
+    if (v.paused){ v.play(); paused.style.display = 'none'; } else { v.pause(); paused.style.display = 'flex'; }
+  });
+  v.addEventListener('timeupdate', function(){ if (heard && v.duration) document.getElementById('bkprog').style.width = (100 * v.currentTime / v.duration) + '%'; });
+  v.addEventListener('ended', function(){ paused.style.display = 'flex'; });
   try { navigator.sendBeacon('https://pact-funnel-api.alex-f42.workers.dev/pv','quiz-booked'); } catch(e){}
 })();
 </script>

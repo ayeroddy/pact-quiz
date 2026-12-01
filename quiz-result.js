@@ -128,7 +128,8 @@
     } else {
       document.getElementById('qr-silname').closest('.qr-sec').hidden = true;
     }
-    if (d && d.track === 'strained') strainedMode(d, who, S);
+    // Book pages: still-talking parents get the training recommendation. Call pages: everyone is offered the call.
+    if (!CALL && d && d.track === 'strained') strainedMode(d, who, S);
     document.getElementById('qr').hidden = false;
     // The call page picks its video (pattern + silence + hook) and prefills its application from this.
     document.dispatchEvent(new CustomEvent('quiz-result', { detail: { data: d, pattern: pName, silence: S ? S.name : null } }));

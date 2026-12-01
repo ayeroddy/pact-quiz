@@ -684,9 +684,6 @@ document.head.appendChild(s);
     const d = e.detail.data; quiz = d; pagePattern = e.detail.pattern;
     $('qv-pat').textContent = e.detail.pattern.replace(/^The /, 'the ') + ' pattern';
     $('qv-sil').textContent = e.detail.silence ? ' with ' + e.detail.silence : '';
-    if (d && d.track === 'strained'){ // strained parents get the training recommendation instead (quiz-result.js): no video, no call box
-      ['qvwrap','qr-steps','qr-call-cta'].forEach(id => { const el = $(id); if (el) el.hidden = true; }); return;
-    }
     v.src = QuizVideo.url(e.detail.pattern, d && d.silence, d && d.hook);
     v.play && v.play().catch(function(){});
   });
