@@ -637,7 +637,7 @@ document.head.appendChild(s);
   const CLOSE_SEC = 60;
   const $ = id => document.getElementById(id);
   const v = $('qvvideo'), wrap = $('qvwrap'), sound = $('qvsound'), paused = $('qvpaused'), bar = $('qvprog');
-  let revealed = false, unmuted = false, quiz = null, pagePattern = '', known = null, needContact = true;
+  let revealed = false, unmuted = false, quiz = null, pagePattern = '', known = null, needContact = true, tapped = false;
 
   // The survey is qualifying only (Alex, Nov 30): one question, the investment one. Nothing the quiz already
   // has is asked again. When the quiz answers are on this device they are mapped onto the application's own
@@ -670,6 +670,8 @@ document.head.appendChild(s);
   function openSurvey(scroll){
     reveal(false);
     if (dq()){ if (scroll) setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 40); return; }
+    // Book tapped and the money question is on screen: counted once per page load (the /quiz/kpi funnel).
+    if (!tapped){ tapped = true; if (window.LIVE){ try{ navigator.sendBeacon(API + '/pv', 'quiz-open'); }catch(err){} } }
     $('cb-startwrap').hidden = true; $('appform').hidden = false; $('qr-hero').classList.add('boxopen');
     known = fromQuiz(quiz);
     // Name and email came from the quiz gate on this device: do not ask again. Another device has neither.
