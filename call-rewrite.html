@@ -751,7 +751,7 @@ document.head.appendChild(s);
       return false;
     }
     if (window.LIVE){
-      try{ fbq('track','Lead',{content_name:'Clarity Call Application'}); }catch(err){}
+      try{ fbq('track','SubmitApplication',{content_name:'Clarity Call Application'}); }catch(err){} // not 'Lead': on the quiz funnel Lead = the email gate only (the quiz ad campaign optimizes on it)
       try{ gtag('set','user_data',{email:payload.email,phone_number:payload.phone}); gtag('event','conversion',{'send_to':'AW-18385634480/KAjGCJfLwOAcELCJ-r5E'}); }catch(err){}
     }
     $('ap-name').textContent = payload.first_name;
