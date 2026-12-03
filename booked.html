@@ -250,6 +250,8 @@ s.src = "https://215347.t.hyros.com/v1/lst/universal-script?ph=80e0d167794caa546
 document.head.appendChild(s);
 })();
 </script>
+<!-- Callix pixel (added Dec 3 2026) -->
+<script src="https://app.callix.io/pixel/v1/track.js" data-callix-id="j57bc0zksst9bv24w0yyj6bfs18jwsx2" async></script>
 <script>try{localStorage.setItem('wh_lp','quiz')}catch(e){}</script>
 <script>window.LIVE = /parentingadultstoday\.com$/.test(location.hostname);</script>
 <!-- Google tag (gtag.js) -->
@@ -317,31 +319,38 @@ document.head.appendChild(s);
   .bk-bar i{display:block;height:100%;width:0;background:var(--sq-yellow)}
   @keyframes bkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
   @media(prefers-reduced-motion:reduce){.bk-badge{animation:none}}
-  .qr-card p.bk-lead{margin:0 0 18px;font-size:19px;line-height:1.45}
-  .bk-steps{display:grid;gap:16px;margin:4px 0 0}
-  .bk-cal{display:none;flex-wrap:wrap;gap:10px;margin:2px 0 8px}
+  /* Headline colour = the house move on the quiz and VSL pages: a yellow highlighter on the key words, blue eyebrow like the quiz kicker. */
+  .bk-card .qr-eyebrow{color:var(--sq-blue)}
+  .bk-card .qr-h em,.bk-t em{font-style:normal;background:linear-gradient(transparent 56%,var(--sq-yellow) 56% 90%,transparent 90%);padding:0 .08em}
+  .qr-card p.bk-lead{margin:0 0 18px;font-size:21px;line-height:1.4;color:var(--sq-ink)}
+  .bk-steps{display:grid;gap:14px;margin:6px 0 0}
+  .bk-cal{display:none;flex-wrap:wrap;gap:10px;margin:12px 0 0}
   .bk-cal.on{display:flex}
-  .bk-cal a{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border:2.5px solid var(--sq-ink);border-radius:999px;
-    background:var(--sq-yellow);color:var(--sq-ink);font-family:var(--sq-sans);font-weight:800;font-size:17px;line-height:1.2;text-decoration:none;text-align:center}
-  .bk-step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
-  .bk-n{width:34px;height:34px;border-radius:50%;background:var(--sq-ink);color:var(--sq-yellow);font-family:var(--sq-serif);font-weight:800;font-size:17px;
-    display:flex;align-items:center;justify-content:center;margin-top:1px}
-  .qr-card .bk-step p{margin:0 0 10px;font-size:19px;line-height:1.45}
-  .bk-step b{color:var(--sq-ink)}
+  .bk-cal button{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border:2.5px solid var(--sq-ink);border-radius:999px;
+    background:var(--sq-yellow);color:var(--sq-ink);font-family:var(--sq-sans);font-weight:800;font-size:17px;line-height:1.2;text-align:center;cursor:pointer;-webkit-appearance:none;appearance:none}
+  /* Each step is its own card (same cream box + ink border as the call box on the result page): number badge + bold title, then the detail. */
+  .bk-step{background:var(--sq-cream);border:2px solid var(--sq-ink);border-radius:16px;padding:16px 18px}
+  .bk-top{display:flex;align-items:center;gap:12px;margin:0 0 8px}
+  .bk-n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--sq-yellow);color:var(--sq-ink);border:2.5px solid var(--sq-ink);font-family:var(--sq-serif);font-weight:800;font-size:20px;
+    display:flex;align-items:center;justify-content:center}
+  .bk-t{font-family:var(--sq-serif);font-weight:800;color:var(--sq-ink);font-size:23px;line-height:1.15;letter-spacing:-.01em}
+  .qr-card .bk-step p{margin:0;font-size:19px;line-height:1.45}
+  .bk-step .bk-video{margin:12px 0 0}
   .bk-sec{border-top:1.5px solid var(--sq-cream-deep);padding-top:18px;margin-top:20px}
   .bk-list{margin:0;padding-left:22px}
   .bk-list li{margin:0 0 10px;line-height:1.5}
   .bk-list b{color:var(--sq-ink)}
-  @media(max-width:600px){.bk-step{grid-template-columns:28px minmax(0,1fr);gap:10px}.bk-n{width:28px;height:28px;font-size:15px}.qr-card .bk-step p,.qr-card p.bk-lead{font-size:17.5px}.bk-video{margin-left:-38px}.bk-cal a{flex:1 1 100%}}  /* phone: the video runs the full card width, under the number */
+  @media(max-width:600px){.bk-step{padding:14px}.bk-top{gap:10px}.bk-n{width:34px;height:34px;font-size:17px}.bk-t{font-size:20px}.qr-card .bk-step p{font-size:17.5px}.qr-card p.bk-lead{font-size:18.5px}.bk-cal button{flex:1 1 100%}}
 </style>
 <div class="wrap">
   <div class="qr-card bk-card">
     <div class="qr-eyebrow">Almost there · 4 quick steps</div>
-    <h1 class="qr-h" id="bk-h">Wait. Your call isn’t confirmed yet.</h1>
+    <h1 class="qr-h" id="bk-h">Wait<span id="bk-first"></span>. Your call <em>isn’t confirmed yet.</em></h1>
     <p class="bk-lead">It’s confirmed once you reply <b>YES</b> to the text we just sent you.</p>
     <div class="bk-steps">
-      <div class="bk-step"><span class="bk-n">1</span><div>
-        <p><b>Watch this message from Catherine now.</b> Under three minutes. It makes your call go further.</p>
+      <div class="bk-step">
+        <div class="bk-top"><span class="bk-n">1</span><div class="bk-t">Watch this message from Catherine now.</div></div>
+        <p>Under three minutes. It makes your call go further.</p>
         <!-- The post-booking video every RCC booker sees, hosted by us (same film as Wistia ukhhw6wiwf, 2:35). It streams from R2
              through the worker's /watch/quiz/ route like the result clips. Moving thumbnail = it plays muted on a loop;
              the first tap restarts it from the top with sound. -->
@@ -354,21 +363,24 @@ document.head.appendChild(s);
           <div class="bk-paused" id="bkpaused"><span><svg viewBox="0 0 24 24" fill="#0d0d0d"><path d="M8 5v14l11-7z"/></svg></span></div>
           <div class="bk-bar"><i id="bkprog"></i></div>
         </div>
-      </div></div>
-      <div class="bk-step"><span class="bk-n">2</span><div>
-        <p><b>Reply YES to our text.</b> Check your phone. It should reach you in a minute or two. Reply YES and your call is confirmed.</p>
-      </div></div>
-      <div class="bk-step"><span class="bk-n">3</span><div>
-        <p><b>Add the call to your calendar.</b> Do it now so it doesn’t slip. We text and email your Zoom link 15 minutes before the call.</p>
+      </div>
+      <div class="bk-step">
+        <div class="bk-top"><span class="bk-n">2</span><div class="bk-t">Reply <em>YES</em> to our text.</div></div>
+        <p>Check your phone. It should reach you in a minute or two. Reply YES and your call is confirmed.</p>
+      </div>
+      <div class="bk-step">
+        <div class="bk-top"><span class="bk-n">3</span><div class="bk-t">Add the call to your calendar.</div></div>
+        <p>Do it now so it doesn’t slip. We text and email your Zoom link 15 minutes before the call.</p>
         <!-- Shown only when the page knows the call time (see the script at the bottom). -->
         <div class="bk-cal" id="bk-cal">
-          <a id="bk-gcal" href="#" target="_blank" rel="noopener">Add to Google Calendar</a>
-          <a id="bk-ocal" href="#" target="_blank" rel="noopener">Add to Outlook</a>
+          <button type="button" id="bk-gcal">Add to Google Calendar</button>
+          <button type="button" id="bk-ocal">Add to Outlook</button>
         </div>
-      </div></div>
-      <div class="bk-step"><span class="bk-n">4</span><div>
-        <p><b>Bring your spouse.</b> If you’re married, your advisor needs you both on the call. Pick a quiet spot and keep your quiz result handy.</p>
-      </div></div>
+      </div>
+      <div class="bk-step">
+        <div class="bk-top"><span class="bk-n">4</span><div class="bk-t">Bring your spouse.</div></div>
+        <p>If you’re married, your advisor needs you both on the call. Pick a quiet spot and keep your quiz result handy.</p>
+      </div>
     </div>
     <div class="bk-sec">
       <div class="qr-sechead">What happens on the call</div>
@@ -449,7 +461,7 @@ document.head.appendChild(s);
   // wh_call is written by the call page when a qualified parent reaches the calendar (first name + email, this device only).
   var who = null; try { who = JSON.parse(localStorage.getItem('wh_call') || 'null'); } catch(e){}
   var first = who && who.first ? String(who.first).trim() : '';
-  if (first) document.getElementById('bk-h').textContent = 'Wait, ' + first + '. Your call isn’t confirmed yet.';
+  if (first) document.getElementById('bk-first').textContent = ', ' + first;
   // Schedule pixel. The worker also sends a server-side Schedule for every [Q] booking with
   // event_id "qsched:<sha256 of the email>". Using the same id here lets Meta count each booking once.
   // No email on this device = no browser event (the server one still fires), so it never double counts.
@@ -465,14 +477,20 @@ document.head.appendChild(s);
   // the last two hours, start and end only. It is kept on this device so a reload still shows the buttons.
   // No time (another device, a lookup that fails) = the buttons stay hidden and the step still reads fine.
   // Link formats: calendar.google.com/calendar/render and outlook.live.com/calendar/deeplink/compose, both in UTC.
+  // These are buttons that open the link from script, not <a href> links: the Callix pixel rewrites every
+  // outbound <a href> on the page (adds its own params and turns %20 into +), which the calendar links should not get.
+  var calUrl = {};
+  function openCal(k){ return function(){ if (calUrl[k]) window.open(calUrl[k], '_blank', 'noopener'); }; }
+  document.getElementById('bk-gcal').addEventListener('click', openCal('g'));
+  document.getElementById('bk-ocal').addEventListener('click', openCal('o'));
   function utc(ms, dashes){ var s = new Date(ms).toISOString().slice(0, 19) + 'Z'; return dashes ? s : s.replace(/[-:]/g, ''); }
   function showCal(a){
     var s = Date.parse(a && a.start), e = Date.parse(a && a.end);
     if (!(s > Date.now()) || !(e > s)) return false;
     var title = encodeURIComponent('Relationship Clarity Call with Catherine’s team');
     var note = encodeURIComponent('We text and email your Zoom link 15 minutes before the call. Bring your spouse, pick a quiet spot, and keep your quiz result handy.');
-    document.getElementById('bk-gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + utc(s) + '/' + utc(e) + '&details=' + note;
-    document.getElementById('bk-ocal').href = 'https://outlook.live.com/calendar/deeplink/compose?path=/calendar/action/compose&rru=addevent&startdt=' + utc(s, 1) + '&enddt=' + utc(e, 1) + '&subject=' + title + '&body=' + note;
+    calUrl.g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + utc(s) + '/' + utc(e) + '&details=' + note;
+    calUrl.o = 'https://outlook.live.com/calendar/deeplink/compose?path=/calendar/action/compose&rru=addevent&startdt=' + utc(s, 1) + '&enddt=' + utc(e, 1) + '&subject=' + title + '&body=' + note;
     document.getElementById('bk-cal').classList.add('on');
     return true;
   }
