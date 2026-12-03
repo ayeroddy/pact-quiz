@@ -322,7 +322,7 @@ document.head.appendChild(s);
   /* Headline colour = the house move on the quiz and VSL pages: a yellow highlighter on the key words, blue eyebrow like the quiz kicker. */
   .bk-card .qr-eyebrow{color:var(--sq-blue)}
   .bk-card .qr-h em,.bk-t em{font-style:normal;background:linear-gradient(transparent 56%,var(--sq-yellow) 56% 90%,transparent 90%);padding:0 .08em}
-  .qr-card p.bk-lead{margin:0 0 18px;font-size:21px;line-height:1.4;color:var(--sq-ink)}
+  .qr-card p.bk-also{margin:14px 0 0;font-size:18px;color:var(--sq-ink)}
   .bk-steps{display:grid;gap:14px;margin:6px 0 0}
   .bk-cal{display:none;flex-wrap:wrap;gap:10px;margin:12px 0 0}
   .bk-cal.on{display:flex}
@@ -340,16 +340,15 @@ document.head.appendChild(s);
   .bk-list{margin:0;padding-left:22px}
   .bk-list li{margin:0 0 10px;line-height:1.5}
   .bk-list b{color:var(--sq-ink)}
-  @media(max-width:600px){.bk-step{padding:14px}.bk-top{gap:10px}.bk-n{width:34px;height:34px;font-size:17px}.bk-t{font-size:20px}.qr-card .bk-step p{font-size:17.5px}.qr-card p.bk-lead{font-size:18.5px}.bk-cal button{flex:1 1 100%}}
+  @media(max-width:600px){.bk-step{padding:14px}.bk-top{gap:10px}.bk-n{width:34px;height:34px;font-size:17px}.bk-t{font-size:20px}.qr-card .bk-step p{font-size:17.5px}.qr-card p.bk-also{font-size:17px}.bk-cal button{flex:1 1 100%}}
 </style>
 <div class="wrap">
   <div class="qr-card bk-card">
-    <div class="qr-eyebrow">Almost there · 4 quick steps</div>
+    <div class="qr-eyebrow">Almost there · 3 quick steps</div>
     <h1 class="qr-h" id="bk-h">Wait<span id="bk-first"></span>. Your call <em>isn’t confirmed yet.</em></h1>
-    <p class="bk-lead">It’s confirmed once you reply <b>YES</b> to the text we just sent you.</p>
     <div class="bk-steps">
       <div class="bk-step">
-        <div class="bk-top"><span class="bk-n">1</span><div class="bk-t">Watch this message from Catherine now.</div></div>
+        <div class="bk-top"><span class="bk-n">1</span><div class="bk-t">Watch this message from Catherine.</div></div>
         <p>Under three minutes. It makes your call go further.</p>
         <!-- The post-booking video every RCC booker sees, hosted by us (same film as Wistia ukhhw6wiwf, 2:35). It streams from R2
              through the worker's /watch/quiz/ route like the result clips. Moving thumbnail = it plays muted on a loop;
@@ -365,11 +364,7 @@ document.head.appendChild(s);
         </div>
       </div>
       <div class="bk-step">
-        <div class="bk-top"><span class="bk-n">2</span><div class="bk-t">Reply <em>YES</em> to our text.</div></div>
-        <p>Check your phone. It should reach you in a minute or two. Reply YES and your call is confirmed.</p>
-      </div>
-      <div class="bk-step">
-        <div class="bk-top"><span class="bk-n">3</span><div class="bk-t">Add the call to your calendar.</div></div>
+        <div class="bk-top"><span class="bk-n">2</span><div class="bk-t">Add this to your calendar.</div></div>
         <p>Do it now so it doesn’t slip. We text and email your Zoom link 15 minutes before the call.</p>
         <!-- Shown only when the page knows the call time (see the script at the bottom). -->
         <div class="bk-cal" id="bk-cal">
@@ -378,10 +373,11 @@ document.head.appendChild(s);
         </div>
       </div>
       <div class="bk-step">
-        <div class="bk-top"><span class="bk-n">4</span><div class="bk-t">Bring your spouse.</div></div>
-        <p>If you’re married, your advisor needs you both on the call. Pick a quiet spot and keep your quiz result handy.</p>
+        <div class="bk-top"><span class="bk-n">3</span><div class="bk-t">Reply <em>YES</em> to our text.</div></div>
+        <p>Your call isn’t confirmed until you reply YES. Check your phone. Our text should reach you in a minute or two.</p>
       </div>
     </div>
+    <p class="qr-note bk-also"><b>One more thing:</b> bring your spouse. If you’re married, your advisor needs you both on the call.</p>
     <div class="bk-sec">
       <div class="qr-sechead">What happens on the call</div>
       <ol class="bk-list">
