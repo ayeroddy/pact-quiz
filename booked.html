@@ -317,7 +317,12 @@ document.head.appendChild(s);
   .bk-bar i{display:block;height:100%;width:0;background:var(--sq-yellow)}
   @keyframes bkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
   @media(prefers-reduced-motion:reduce){.bk-badge{animation:none}}
+  .qr-card p.bk-lead{margin:0 0 18px;font-size:19px;line-height:1.45}
   .bk-steps{display:grid;gap:16px;margin:4px 0 0}
+  .bk-cal{display:none;flex-wrap:wrap;gap:10px;margin:2px 0 8px}
+  .bk-cal.on{display:flex}
+  .bk-cal a{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border:2.5px solid var(--sq-ink);border-radius:999px;
+    background:var(--sq-yellow);color:var(--sq-ink);font-family:var(--sq-sans);font-weight:800;font-size:17px;line-height:1.2;text-decoration:none;text-align:center}
   .bk-step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
   .bk-n{width:34px;height:34px;border-radius:50%;background:var(--sq-ink);color:var(--sq-yellow);font-family:var(--sq-serif);font-weight:800;font-size:17px;
     display:flex;align-items:center;justify-content:center;margin-top:1px}
@@ -327,12 +332,13 @@ document.head.appendChild(s);
   .bk-list{margin:0;padding-left:22px}
   .bk-list li{margin:0 0 10px;line-height:1.5}
   .bk-list b{color:var(--sq-ink)}
-  @media(max-width:600px){.bk-step{grid-template-columns:28px minmax(0,1fr);gap:10px}.bk-n{width:28px;height:28px;font-size:15px}.qr-card .bk-step p{font-size:17.5px}.bk-video{margin-left:-38px}}  /* phone: the video runs the full card width, under the number */
+  @media(max-width:600px){.bk-step{grid-template-columns:28px minmax(0,1fr);gap:10px}.bk-n{width:28px;height:28px;font-size:15px}.qr-card .bk-step p,.qr-card p.bk-lead{font-size:17.5px}.bk-video{margin-left:-38px}.bk-cal a{flex:1 1 100%}}  /* phone: the video runs the full card width, under the number */
 </style>
 <div class="wrap">
   <div class="qr-card bk-card">
-    <div class="qr-eyebrow">Your call is booked · your next steps</div>
-    <h1 class="qr-h" id="bk-h">You’re on the calendar.</h1>
+    <div class="qr-eyebrow">Almost there · 4 quick steps</div>
+    <h1 class="qr-h" id="bk-h">Wait. Your call isn’t confirmed yet.</h1>
+    <p class="bk-lead">It’s confirmed once you reply <b>YES</b> to the text we just sent you.</p>
     <div class="bk-steps">
       <div class="bk-step"><span class="bk-n">1</span><div>
         <p><b>Watch this message from Catherine now.</b> Under three minutes. It makes your call go further.</p>
@@ -350,10 +356,18 @@ document.head.appendChild(s);
         </div>
       </div></div>
       <div class="bk-step"><span class="bk-n">2</span><div>
-        <p><b>Find your Zoom link.</b> It is on its way to your email and your phone. Add the call to your calendar so it doesn’t slip.</p>
+        <p><b>Reply YES to our text.</b> Check your phone. It should reach you in a minute or two. Reply YES and your call is confirmed.</p>
       </div></div>
       <div class="bk-step"><span class="bk-n">3</span><div>
-        <p><b>Bring your spouse if you can.</b> Pick a quiet spot, and keep your quiz result handy. Your advisor will have it too.</p>
+        <p><b>Add the call to your calendar.</b> Do it now so it doesn’t slip. We text and email your Zoom link 15 minutes before the call.</p>
+        <!-- Shown only when the page knows the call time (see the script at the bottom). -->
+        <div class="bk-cal" id="bk-cal">
+          <a id="bk-gcal" href="#" target="_blank" rel="noopener">Add to Google Calendar</a>
+          <a id="bk-ocal" href="#" target="_blank" rel="noopener">Add to Outlook</a>
+        </div>
+      </div></div>
+      <div class="bk-step"><span class="bk-n">4</span><div>
+        <p><b>Bring your spouse.</b> If you’re married, your advisor needs you both on the call. Pick a quiet spot and keep your quiz result handy.</p>
       </div></div>
     </div>
     <div class="bk-sec">
@@ -435,7 +449,7 @@ document.head.appendChild(s);
   // wh_call is written by the call page when a qualified parent reaches the calendar (first name + email, this device only).
   var who = null; try { who = JSON.parse(localStorage.getItem('wh_call') || 'null'); } catch(e){}
   var first = who && who.first ? String(who.first).trim() : '';
-  if (first) document.getElementById('bk-h').textContent = first + ', you’re on the calendar.';
+  if (first) document.getElementById('bk-h').textContent = 'Wait, ' + first + '. Your call isn’t confirmed yet.';
   // Schedule pixel. The worker also sends a server-side Schedule for every [Q] booking with
   // event_id "qsched:<sha256 of the email>". Using the same id here lets Meta count each booking once.
   // No email on this device = no browser event (the server one still fires), so it never double counts.
@@ -446,6 +460,34 @@ document.head.appendChild(s);
       if (localStorage.getItem('wh_sched') === id) return; // already fired for this person on this device
       try { fbq('track','Schedule',{content_name:'Relationship Clarity Call [Q]'},{eventID:id}); localStorage.setItem('wh_sched', id); } catch(e){}
     });
+  }
+  // Add-to-calendar buttons (step 3). The call time comes from the worker's /quiz-appt: the [Q] booking this email made in
+  // the last two hours, start and end only. It is kept on this device so a reload still shows the buttons.
+  // No time (another device, a lookup that fails) = the buttons stay hidden and the step still reads fine.
+  // Link formats: calendar.google.com/calendar/render and outlook.live.com/calendar/deeplink/compose, both in UTC.
+  function utc(ms, dashes){ var s = new Date(ms).toISOString().slice(0, 19) + 'Z'; return dashes ? s : s.replace(/[-:]/g, ''); }
+  function showCal(a){
+    var s = Date.parse(a && a.start), e = Date.parse(a && a.end);
+    if (!(s > Date.now()) || !(e > s)) return false;
+    var title = encodeURIComponent('Relationship Clarity Call with Catherine’s team');
+    var note = encodeURIComponent('We text and email your Zoom link 15 minutes before the call. Bring your spouse, pick a quiet spot, and keep your quiz result handy.');
+    document.getElementById('bk-gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + utc(s) + '/' + utc(e) + '&details=' + note;
+    document.getElementById('bk-ocal').href = 'https://outlook.live.com/calendar/deeplink/compose?path=/calendar/action/compose&rru=addevent&startdt=' + utc(s, 1) + '&enddt=' + utc(e, 1) + '&subject=' + title + '&body=' + note;
+    document.getElementById('bk-cal').classList.add('on');
+    return true;
+  }
+  function askCal(n){
+    fetch('https://pact-funnel-api.alex-f42.workers.dev/quiz-appt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email }) })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && j.start && showCal(j)){ try { localStorage.setItem('wh_appt', JSON.stringify({ email: email, start: j.start, end: j.end })); } catch(e){} return; }
+        if (n < 2) setTimeout(function(){ askCal(n + 1); }, 4000); // the booking can take a few seconds to show up
+      }).catch(function(){});
+  }
+  if (email){
+    var kept = null; try { kept = JSON.parse(localStorage.getItem('wh_appt') || 'null'); } catch(e){}
+    if (kept && kept.email === email) showCal(kept);
+    askCal(0);
   }
   // Post-booking video: plays muted on a loop as a moving thumbnail. First tap restarts it with sound; later taps pause/play.
   var v = document.getElementById('bkvideo'), wrap = document.getElementById('bkwrap'), paused = document.getElementById('bkpaused'), heard = false;
