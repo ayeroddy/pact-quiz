@@ -437,7 +437,9 @@ async function submitGate(e){
     const payload = { r, first_name:fname, email, phone:$('g-phone').value.trim() || undefined, sms_consent:$('g-sms').checked,
       src:SRC, who:res.who, track:res.track, pattern:res.pattern.name, silence:res.silence, safety:res.safety,
       band:res.band ? res.band.label : null, fields:res.fields, hook,
-      utm: Object.fromEntries([...QS].filter(([k])=>/^utm_/i.test(k))) };
+      utm: Object.fromEntries([...QS].filter(([k])=>/^utm_/i.test(k))),
+      // browser time zone: lets a follow-up text land in the parent's own daytime (the worker keeps real zones only)
+      tz: (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(err){ return undefined; } })() };
     // Fail-open: the lead call gets ~2.5s, then the result shows regardless.
     const ctl = new AbortController(); const timer = setTimeout(()=>ctl.abort(), 2500);
     try{ await fetch(API+'/quiz-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal,keepalive:true}); }catch(err){}
