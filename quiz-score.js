@@ -1,7 +1,11 @@
 /* "What Kind of Silence Is This?" — pure scoring + routing.
    Loaded by quiz.html via <script src> and by tests/quiz-score.test.js via require().
-   Rules come straight from the Oct 26 proposal (Safety Account, pattern, silence,
-   tags). Nothing here touches the DOM or the network. */
+   Rules come from the Oct 26 proposal (Safety Account, pattern, silence, tags), revised Dec 2026:
+   - two tracks: still talking but strained, and estranged (limited or no contact)
+   - a named safety concern (harm, drinking, temper, the grandchildren) always routes to The Shielded Door
+   - every result says how clearly the answers point to it (clear / mixed / unsure)
+   - Self-check 1 (the 30-day message count) was dropped; the Safety Account is rescaled to the same 0–100 range
+   Nothing here touches the DOM or the network. */
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) module.exports = factory();
   else root.QuizScore = factory();
@@ -19,12 +23,15 @@
   const SILENCE_ORDER = ['testing', 'protective', 'hardened']; // least → most guarded
 
   // Safety Account deductions
-  const CONTACT_PTS  = { thin: 6, stopped: 14, blocked: 20 };
+  const CONTACT_PTS  = { strained: 0, thin: 6, stopped: 14, blocked: 20 };
   const DURATION_PTS = { '<6m': 2, '6-12m': 6, '1-3y': 12, '3y+': 18 };
   const TRIED_PTS    = { letter: 6, apologise: 4, relative: 6, talk: 4, gifts: 2, space: 0, therapy: 0, nothing: 0 };
   const TRIED_CAP    = 18;
-  const COUNT_PTS    = { none: 0, '1-3': 6, '4-10': 12, '10+': 18 };
+  const COUNT_PTS    = { none: 0, '1-3': 6, '4-10': 12, '10+': 18 }; // only for answers saved before Dec 2026
   const PORTRAIT_PTS = { three: 0, two: 4, one: 8, none: 12 };
+  // Without the count question the deductions top out at 68 instead of 86: scale them back up so the
+  // bands keep their meaning (an Overdrawn parent today scores what an Overdrawn parent scored before).
+  const FULL_MAX = 86, NO_COUNT_MAX = 68;
 
   // Silence signals
   const MESSAGE_SIL  = { 'read-no-reply': 'testing', 'read-late': 'protective', blocked: 'hardened', stopped: null };
@@ -50,31 +57,56 @@
     return BANDS.find((b) => score <= b.max) || BANDS[BANDS.length - 1];
   }
 
+  function track(a) { return a && a.contact === 'strained' ? 'strained' : 'estranged'; }
+
   function safetyScore(a) {
     const tried = Math.min(TRIED_CAP, arr(a.tried).reduce((s, t) => s + (TRIED_PTS[t] || 0), 0));
-    const total = (CONTACT_PTS[a.contact] || 0) + (DURATION_PTS[a.duration] || 0) + tried +
-      (COUNT_PTS[a.count] || 0) + (PORTRAIT_PTS[a.portrait] || 0);
-    return Math.max(5, 100 - total);
+    let total = (CONTACT_PTS[a.contact] || 0) + (DURATION_PTS[a.duration] || 0) + tried + (PORTRAIT_PTS[a.portrait] || 0);
+    if (a.count != null && a.count !== '') total += COUNT_PTS[a.count] || 0;
+    else total = Math.round(total * FULL_MAX / NO_COUNT_MAX);
+    return Math.max(5, Math.min(100, 100 - total));
   }
 
-  // Pattern = highest of Q3 (+3) and Q4 (+1 each). Ties go to the Q3 answer.
-  // Q3 "unsure" with nothing heard → Slow Fade (the book's most common pattern).
-  function pattern(a) {
+  // A named safety concern: the child named something in the family they need distance from (Q3),
+  // or drinking, temper or the grandchildren's treatment came up (Q4). It outranks every other signal.
+  function safetyConcern(a) {
+    return a.start === 'shielded' || arr(a.heard).includes('shielded');
+  }
+
+  // Pattern = Q3 (+3) and Q4 (+1 each); ties go to the Q3 answer. A safety concern always wins.
+  // "Not sure" with nothing heard → Slow Fade (the book's most common pattern), marked unsure.
+  function patternDetail(a) {
+    const heard = arr(a.heard).filter((k) => PATTERNS[k]);
+    const start = PATTERNS[a.start] ? a.start : null;
+    if (safetyConcern(a)) {
+      const clear = a.start === 'shielded' || !start; // Q3 said so, or Q3 was "not sure"
+      return { key: 'shielded', confidence: clear ? 'clear' : 'mixed' };
+    }
     const pts = {};
     PATTERN_ORDER.forEach((k) => { pts[k] = 0; });
-    if (PATTERNS[a.start]) pts[a.start] += 3;
-    arr(a.heard).forEach((k) => { if (PATTERNS[k]) pts[k] += 1; });
+    if (start) pts[start] += 3;
+    heard.forEach((k) => { pts[k] += 1; });
     const top = Math.max.apply(null, PATTERN_ORDER.map((k) => pts[k]));
-    if (top === 0) return 'fade';
+    if (top === 0) return { key: 'fade', confidence: 'unsure' };
     const leaders = PATTERN_ORDER.filter((k) => pts[k] === top);
-    if (leaders.length === 1) return leaders[0];
-    if (PATTERNS[a.start] && leaders.includes(a.start)) return a.start;
-    return leaders[0]; // canonical order; Slow Fade wins if it is among them
+    let key;
+    if (leaders.length === 1) key = leaders[0];
+    else if (start && leaders.includes(start)) key = start;
+    else key = leaders[0]; // canonical order; Slow Fade wins if it is among them
+    let confidence;
+    if (!start) confidence = leaders.length === 1 ? 'mixed' : 'unsure'; // only what they heard
+    else if (heard.length && !heard.includes(start)) confidence = 'mixed'; // what they heard points elsewhere
+    else confidence = 'clear';
+    return { key, confidence };
   }
+  function pattern(a) { return patternDetail(a).key; }
 
-  // Silence = highest of Q6 (+2), Q7 (testing +1 per leak, "nothing" → hardened +1)
-  // and the Q5 adder. Any leak rules out hardened. Ties go to the more guarded silence.
+  // Silence = highest of Q6 (+2), Q7 (testing +1 per leak, "nothing" → hardened +1) and the Q5 adder.
+  // Any leak rules out hardened. Ties go to the more guarded silence.
+  // Still talking (strained track): there is no silence yet, so the least guarded one ("testing") is used
+  // only to pick the result video; the result page does not name a silence for this track.
   function silence(a) {
+    if (track(a) === 'strained') return 'testing';
     const pts = { testing: 0, protective: 0, hardened: 0 };
     const m = MESSAGE_SIL[a.messages];
     if (m) pts[m] += 2;
@@ -89,6 +121,11 @@
     return 'protective';
   }
 
+  // An explicit boundary: blocked, told not to contact, or mail returned. The result never suggests getting around it.
+  function boundary(a) {
+    return a.contact === 'blocked' || a.messages === 'blocked';
+  }
+
   function score(a) {
     a = a || {};
     const who = PRONOUNS[a.who] ? a.who : 'children';
@@ -101,12 +138,14 @@
     if (situation.includes('addiction-mh')) base.tags.push('quiz-addiction-mh');
     if (situation.includes('spouse-split')) base.tags.push('quiz-spouse-split');
 
-    // Q2 "still talk but tense" = the strained track: same questions, same score, but the
-    // result page recommends the live training instead of the book.
-    base.track = a.contact === 'strained' ? 'strained' : 'estranged';
+    // Q2 "still talk but tense" = the strained track: its own questions, the same score and the same call offer.
+    base.track = track(a);
     if (base.track === 'strained') base.tags.push('quiz-track-strained');
-    const pk = pattern(a), sil = silence(a), sa = safetyScore(a), b = band(sa);
-    base.pattern = Object.assign({ key: pk }, PATTERNS[pk]);
+    const pd = patternDetail(a), sil = silence(a), sa = safetyScore(a), b = band(sa);
+    base.pattern = Object.assign({ key: pd.key }, PATTERNS[pd.key]);
+    base.confidence = pd.confidence;
+    base.concern = safetyConcern(a);
+    base.boundary = boundary(a);
     base.silence = sil;
     base.safety = sa;
     base.band = b;
@@ -126,5 +165,5 @@
     return base;
   }
 
-  return { score, safetyScore, pattern, silence, band, PRONOUNS, PATTERNS, BANDS };
+  return { score, safetyScore, pattern, patternDetail, silence, band, boundary, safetyConcern, track, PRONOUNS, PATTERNS, BANDS };
 });

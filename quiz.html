@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2-Minute Quiz: What Kind of Estrangement Are You In With Your Adult Child? | Catherine Hickem, LCSW</title>
+<title>2-Minute Quiz: What’s Behind the Distance With Your Adult Child? | Catherine Hickem, LCSW</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,11 +19,8 @@
   ::selection{background:var(--yellow);color:var(--ink)}
   [hidden]{display:none !important}
   h1,h2{font-family:var(--serif);font-weight:800;color:var(--ink);line-height:1.04;letter-spacing:-.025em;text-wrap:balance}
-
-  /* top bar + lockup */
-  .top{padding:16px 0;border-bottom:1.5px solid var(--cream-deep);background:var(--cream)}
-  .lockup{display:inline-flex;align-items:center;gap:12px;font-family:var(--serif);font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
-  .mark{width:38px;height:38px;flex:none;display:block}
+  a{color:inherit}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
   /* top bar: the name, centered, no logo */
   .top{background:#fff;border-bottom:1.5px solid var(--cream-deep);padding:10px 0;text-align:center;font-family:var(--serif);font-weight:800;font-size:19px;letter-spacing:-.01em;color:var(--ink)}
@@ -45,18 +42,24 @@
   /* cards + questions */
   .card{background:#fff;border:1px solid var(--cream-deep);border-radius:24px;padding:22px 26px;margin:10px 0 22px;box-shadow:0 12px 36px rgba(38,36,31,.08)}
   .qtitle{font-family:var(--serif);font-weight:700;font-size:clamp(27px,4.8vw,34px);line-height:1.18;letter-spacing:-.01em;color:var(--ink);margin-bottom:10px;text-wrap:balance}
+  .qtitle:focus{outline:none}
   .qhint{font-size:18.5px;color:var(--muted);margin-bottom:14px}
   .opts{display:flex;flex-direction:column;gap:11px}
-  .opt{display:flex;align-items:center;gap:16px;padding:14px 20px;border:2px solid var(--cream-deep);border-radius:16px;
-    background:#fdfcf9;cursor:pointer;font-size:21px;line-height:1.35;min-height:60px;color:var(--ink);transition:border-color .12s,background .12s}
+  /* one look for both kinds of answer: a <button> (pick one, moves on) and a checkbox <label> (tick all that fit) */
+  .opt{display:flex;align-items:center;gap:16px;width:100%;padding:14px 20px;border:2px solid var(--cream-deep);border-radius:16px;text-align:left;
+    background:#fdfcf9;cursor:pointer;font-family:var(--sans);font-size:21px;line-height:1.35;min-height:60px;color:var(--ink);transition:border-color .12s,background .12s}
   .opt:hover{border-color:var(--blue)}
+  .opt:focus-visible,.opt:focus-within{outline:3px solid var(--blue);outline-offset:2px}
   .opt.sel{background:var(--yellow);border-color:var(--ink);font-weight:700}
+  .opt .dot{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;position:relative}
+  .opt.sel .dot::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--ink)}
   /* Typeform feel: the chosen answer blinks twice, then the quiz moves on */
   @keyframes optblink{0%,50%,100%{opacity:1}25%,75%{opacity:.3}}
   .opt.blink{animation:optblink .5s linear}
   @media(prefers-reduced-motion:reduce){.opt.blink{animation:none}}
   .opt input{width:26px;height:26px;accent-color:var(--ink);flex:0 0 26px}
-  .backlink{display:inline-block;margin-top:20px;font-size:17px;color:var(--muted);cursor:pointer;background:none;border:0;font-family:var(--sans);text-decoration:underline}
+  .backlink{display:inline-flex;align-items:center;gap:6px;margin-top:18px;min-height:44px;padding:6px 2px;font-size:18px;font-weight:600;color:var(--muted);cursor:pointer;background:none;border:0;font-family:var(--sans);text-decoration:underline;text-underline-offset:3px}
+  .backlink:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   .fade-in{animation:fadein .3s ease}
   @keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @media(prefers-reduced-motion:reduce){.fade-in{animation:none}.btn,.btn::after{transition:none}}
@@ -71,6 +74,7 @@
   .btn:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
   .btn[disabled]{opacity:.6;pointer-events:none}
   .trust{text-align:center;font-size:16px;color:var(--muted);margin-top:16px}
+  .trust a{text-underline-offset:2px}
 
   /* education screen: same white card as the questions, dark text, one blue kicker */
   .inter .kicker{color:var(--blue);margin-bottom:10px}
@@ -83,39 +87,54 @@
   .calc{text-align:center;padding:30px 0}
   .ring{width:74px;height:74px;border-radius:50%;border:6px solid var(--cream-deep);border-top-color:var(--blue);margin:0 auto 22px;animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.ring{animation:none}}
   .ticks{list-style:none;max-width:320px;margin:18px auto 0;text-align:left}
-  .ticks li{padding:8px 0 8px 34px;position:relative;color:#a39d8f;font-size:19px;transition:color .3s}
+  .ticks li{padding:8px 0 8px 34px;position:relative;color:#7a7466;font-size:19px;transition:color .3s}
   .ticks li::before{content:"";position:absolute;left:4px;top:13px;width:16px;height:16px;border-radius:50%;border:2px solid var(--cream-deep)}
   .ticks li.on{color:var(--ink)}
   .ticks li.on::before{content:"✓";border-color:var(--blue);background:var(--blue);color:#fff;font-size:11px;line-height:16px;text-align:center}
 
   /* gate */
-  input[type=text],input[type=email],input[type=tel]{width:100%;padding:18px 20px;font-size:20px;border:2px solid var(--cream-deep);
-    border-radius:14px;font-family:var(--sans);background:var(--cream);color:var(--ink)}
-  input:focus{outline:none;border-color:var(--blue)}
+  .gate .kicker{color:var(--blue);margin-bottom:8px}
+  .gate .qtitle em{font-style:normal;background:linear-gradient(transparent 56%,var(--yellow) 56% 90%,transparent 90%);padding:0 .06em}
+  .g-tease{font-size:19px;line-height:1.5;color:var(--body);margin:0 0 12px}
+  .g-list{list-style:none;margin:0 0 16px;padding:12px 16px;background:var(--cream);border-radius:14px}
+  .g-list li{position:relative;padding:3px 0 3px 30px;font-size:18px;line-height:1.4}
+  .g-list li::before{content:"✓";position:absolute;left:4px;top:3px;font-weight:800;color:var(--green)}
+  .g-ask{font-family:var(--serif);font-weight:700;font-size:22px;color:var(--ink);margin:4px 0 4px}
+  label.fl{display:block;font-size:17px;font-weight:700;color:var(--ink);margin:0 0 6px}
+  .fhelp{font-size:15.5px;color:var(--muted);margin:6px 0 0}
+  input[type=text],input[type=email],input[type=tel]{width:100%;padding:16px 18px;font-size:20px;border:2px solid #b9b19c;
+    border-radius:14px;font-family:var(--sans);background:#fff;color:var(--ink)}
+  input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+  input[aria-invalid=true]{border-color:var(--red)}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:560px){.row2{grid-template-columns:1fr}}
   .field{margin-top:14px}
+  .suggest{margin-top:8px;font-size:17px;color:var(--ink)}
+  .suggest button{font:inherit;font-weight:700;color:var(--blue-deep);background:none;border:0;padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   .consent{display:flex;gap:12px;align-items:flex-start;font-size:16.5px;color:var(--muted);margin-top:14px;line-height:1.5}
-  .consent input{width:24px;height:24px;accent-color:var(--ink);flex:0 0 20px;margin-top:3px}
-  .err{color:var(--red);font-size:17px;margin-top:8px;display:none}
+  .consent input{width:24px;height:24px;accent-color:var(--ink);flex:0 0 24px;margin-top:3px}
+  .err{color:var(--red);font-size:17px;font-weight:600;margin-top:10px}
   footer{background:var(--blue);color:#fff;text-align:center;font-size:15px;line-height:1.6;padding:28px 20px 40px;margin-top:40px}
-  footer .fine{font-size:13.5px;color:#dbe9f8;max-width:720px;margin:10px auto 0}
+  footer a{color:#fff}
+  footer .fine{font-size:13.5px;color:#e6f0fa;max-width:720px;margin:10px auto 0}
 
   @media(max-width:560px){
     /* phone: bigger type, less air — side gutters in, vertical padding out; Q1 sits on the first screen */
     .wrap{padding:0 12px}
-    .top{padding:8px 0}.mark{width:28px;height:28px}.lockup{font-size:15.5px;gap:8px}
     .top{padding:10px 0;font-size:16px}.head{padding:18px 0 2px}.kicker{font-size:12.5px;letter-spacing:.08em;margin-bottom:12px}
     .head h1{font-size:27px;line-height:1.1;margin-bottom:12px}.head p{font-size:18px;line-height:1.4}
     .progress{padding:8px 0 6px}.progress .meta{font-size:14px;margin-bottom:5px}.bar{height:8px}
     .card{padding:18px 16px;border-radius:20px;margin:10px 0}
     .qtitle{font-size:26px;line-height:1.14;margin-bottom:4px}.qhint{font-size:16.5px;margin-bottom:10px}
-    .opts{gap:8px}.opt{font-size:20.5px;line-height:1.3;padding:11px 12px;min-height:52px;gap:10px;border-radius:14px}.opt input{width:24px;height:24px;flex-basis:24px}
-    .backlink{margin-top:12px}
+    .opts{gap:8px}.opt{font-size:20.5px;line-height:1.3;padding:11px 12px;min-height:52px;gap:10px;border-radius:14px}
+    .opt input,.opt .dot{width:24px;height:24px;flex-basis:24px}
+    .backlink{margin-top:10px}
     .btn{font-size:20px;padding:7px 7px 7px 20px;margin-top:14px}.btn::after{flex-basis:44px;height:44px}
     .inter p{font-size:19.5px;line-height:1.5}.inter .qtitle{font-size:26px}
     .calc{padding:16px 0}.ticks li{font-size:18px;padding:6px 0 6px 32px}
+    .g-tease{font-size:17.5px}.g-list li{font-size:16.5px}.g-ask{font-size:20px}
     .row2{gap:10px}.field{margin-top:10px}input[type=text],input[type=email],input[type=tel]{padding:14px 16px;font-size:19px}
     footer{font-size:14px;padding:22px 16px 34px;margin-top:24px}footer .fine{font-size:12.5px}
   }
@@ -172,47 +191,55 @@ document.head.appendChild(s);
 
 <div class="top">Parenting Adult Children Today</div>
 
+<main>
 <div class="wrap" id="quiz">
   <div class="head" id="head">
-    <div class="kicker">Free quiz · Catherine Hickem, L.C.S.W.</div>
-    <h1>Take Our 2-Minute Quiz to Find Out the <em>Exact Kind of Estrangement</em> You’re In With Your Adult Child.</h1>
-    <p>There are six kinds, and the apology letter that heals one makes two others worse. Answer 12 quick questions to see which one your family is in and the first step that fits it. Start with question 1 below.</p>
+    <div class="kicker">Free 2-minute quiz · Catherine Hickem, L.C.S.W.</div>
+    <h1>Find Out the <em>Exact Pattern</em> Behind the Distance With Your Adult Child.</h1>
+    <p>Whether you still talk but it feels tense, or you haven’t heard from them in years: there are six patterns, and the apology letter that heals one makes two others worse. About 10 quick questions to find yours and the first step that fits it. Start below.</p>
   </div>
-  <div class="progress"><div class="meta"><span id="qcount"></span><span id="qpct"></span></div><div class="bar"><i id="qbar"></i></div></div>
+  <div class="progress" aria-hidden="true"><div class="meta"><span id="qcount"></span><span id="qpct"></span></div><div class="bar"><i id="qbar"></i></div></div>
   <div id="qhost"></div>
 </div>
 
 <!-- ─── CALCULATING ─── -->
 <div class="wrap" id="calc" hidden>
-  <div class="card calc fade-in">
-    <div class="ring"></div>
+  <div class="card calc fade-in" role="status" aria-live="polite">
+    <div class="ring" aria-hidden="true"></div>
     <div class="qtitle" style="text-align:center">Reading your answers…</div>
     <ul class="ticks" id="ticks"></ul>
   </div>
 </div>
 
-<!-- ─── GATE ─── -->
+<!-- ─── GATE: a short preview of the result, then name + email for the full result ─── -->
 <div class="wrap" id="gate" hidden>
-  <div class="card fade-in">
-    <div class="qtitle">Your result is ready.</div>
-    <p class="qhint">Enter your first name and email to see it.</p>
-    <form onsubmit="return submitGate(event)" novalidate>
+  <div class="card gate fade-in">
+    <div class="kicker">Your result is ready</div>
+    <h2 class="qtitle" id="g-title" tabindex="-1">Your result is ready.</h2>
+    <p class="g-tease" id="g-tease"></p>
+    <ul class="g-list" id="g-list"></ul>
+    <p class="g-ask">Where should we send your full result?</p>
+    <form id="g-form" novalidate>
       <div class="row2">
-        <input type="text" id="g-fname" placeholder="First name" required autocomplete="given-name">
-        <input type="email" id="g-email" placeholder="you@example.com" required autocomplete="email">
+        <div><label class="fl" for="g-fname">First name</label><input type="text" id="g-fname" required autocomplete="given-name" autocapitalize="words"></div>
+        <div><label class="fl" for="g-email">Email</label><input type="email" id="g-email" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-describedby="g-suggest"></div>
       </div>
-      <div class="field"><input type="tel" id="g-phone" placeholder="Mobile (optional)" autocomplete="tel"></div>
+      <div class="suggest" id="g-suggest" aria-live="polite" hidden></div>
+      <div class="field"><label class="fl" for="g-phone">Mobile number <span style="font-weight:400">(optional)</span></label>
+        <input type="tel" id="g-phone" autocomplete="tel" inputmode="tel">
+        <p class="fhelp">Only if you’d like a text with your result and reminders. Check the box below to agree.</p></div>
       <label class="consent"><input type="checkbox" id="g-sms"> Text me about my result and occasional messages from Catherine's team. Message and data rates may apply. Reply STOP to opt out.</label>
-      <button class="btn" type="submit" id="g-btn" style="margin-top:18px">Show my result</button>
-      <div class="err" id="g-err">Please enter your first name and a valid email.</div>
-      <div class="trust">🔒 Private. No spam, ever. Educational content, not therapy.</div>
+      <button class="btn" type="submit" id="g-btn" style="margin-top:18px">Show my full result</button>
+      <div class="err" id="g-err" role="alert" hidden></div>
+      <div class="trust">🔒 Private. No spam, ever. Educational content, not therapy. <a href="https://parentingadultstoday.com/privacy" target="_blank" rel="noopener">Privacy policy</a></div>
     </form>
   </div>
 </div>
+</main>
 
 
 <footer>
-  © 2026 Parenting Adult Children Today · info@parentingadultchildrentoday.com
+  © 2026 Parenting Adult Children Today · <a href="mailto:info@parentingadultchildrentoday.com">info@parentingadultchildrentoday.com</a> · <a href="https://parentingadultstoday.com/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://parentingadultstoday.com/terms" target="_blank" rel="noopener">Terms</a>
   <div class="fine">This quiz is educational and reflects patterns observed across many families in clinical practice. It is not therapy, not a diagnosis, and not a substitute for care from a licensed mental-health professional — especially where abuse, addiction, or mental illness is present in any part of the family. Where a child is keeping distance to protect themselves from genuine harm, please let that boundary be honored on their terms, with a licensed professional alongside you. Reconciliation depends on many factors, including the choices of others; no outcome is promised or implied.</div>
 </footer>
 
@@ -223,11 +250,11 @@ const SRC = (QS.get('src') || 'quiz').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) 
 const $ = id => document.getElementById(id);
 
 /* ───────────── questions (every line is drawn from the book's own "ask yourself" lists) ───────────── */
-// Tokens {they}{them}{their}{child}{has}{watches}{replies}{needs}{works}{loves} resolve from Q1.
+// Tokens {they}{them}{their}{child}{is}{has}{watches}{replies}{needs}{works}{loves} resolve from Q1.
 const VERBS = {
-  son:      { has:'has',  watches:'watches', replies:'replies', needs:'needs', works:'works', loves:'loves' },
-  daughter: { has:'has',  watches:'watches', replies:'replies', needs:'needs', works:'works', loves:'loves' },
-  children: { has:'have', watches:'watch',   replies:'reply',   needs:'need',  works:'work',  loves:'love'  },
+  son:      { is:'is',  has:'has',  watches:'watches', replies:'replies', needs:'needs', works:'works', loves:'loves' },
+  daughter: { is:'is',  has:'has',  watches:'watches', replies:'replies', needs:'needs', works:'works', loves:'loves' },
+  children: { is:'are', has:'have', watches:'watch',   replies:'reply',   needs:'need',  works:'work',  loves:'love'  },
 };
 const COMMON = [
   { id:'who', title:'Who are you thinking about?', hint:'Everything that follows is written for them.',
@@ -240,6 +267,40 @@ const COMMON = [
       {t:'I’m blocked, or I’ve been told not to contact {them}', v:'blocked'},
     ] },
 ];
+const HEARD = { id:'heard', title:'Have you heard any of these from {them}?', hint:'Tick all that fit, then continue.', multi:true,
+  opts:[
+    {t:'“We’re just really busy.”', v:'fade'},
+    {t:'“I’m done. Don’t contact me.”', v:'rupture'},
+    {t:'Words like toxic, boundaries, trauma, or narcissist', v:'rewrite'},
+    {t:'Plans and replies come through {their} partner', v:'household'},
+    {t:'Drinking, temper, or how the grandkids were treated came up', v:'shielded'},
+    {t:'“Not until you apologize.”', v:'standoff'},
+    {t:'None of these', v:'none', excl:true},
+  ] };
+const DURATION_OPTS = [ {t:'Under 6 months', v:'<6m'}, {t:'6 to 12 months', v:'6-12m'}, {t:'1 to 3 years', v:'1-3y'}, {t:'More than 3 years', v:'3y+'} ];
+const TRIED = { id:'tried', title:'What have you already tried?', hint:'Tick all that fit, then continue.', multi:true,
+  opts:[
+    {t:'A long letter or message explaining my side', v:'letter'},
+    {t:'Apologizing more than once', v:'apologise'},
+    {t:'Asking a relative to talk to {them}', v:'relative'},
+    {t:'A heartfelt talk about our relationship', v:'talk'},
+    {t:'Cards or gifts', v:'gifts'},
+    {t:'Giving {them} space and waiting', v:'space'},
+    {t:'Therapy or counseling', v:'therapy'},
+    {t:'Nothing yet', v:'nothing', excl:true},
+  ] };
+const PORTRAIT = { id:'portrait', title:'Quick check: without looking anything up, could you name where {they} {works} now, {their} closest friend, and one thing {they} {loves} right now?',
+  opts:[ {t:'All three', v:'three'}, {t:'Two', v:'two'}, {t:'One', v:'one'}, {t:'None', v:'none'} ] };
+const SITUATION = { id:'situation', title:'Are any of these part of your situation?', hint:'Tick all that fit, then continue.', multi:true,
+  opts:[
+    {t:'Grandchildren I’m not seeing', v:'grandchildren'},
+    {t:'My spouse and I see this differently', v:'spouse-split'},
+    {t:'My child struggles with addiction or mental health', v:'addiction-mh'},
+    {t:'I’m going through a divorce or a loss', v:'divorce-loss'},
+    {t:'None of these', v:'none', excl:true},
+  ] };
+
+// Limited or no contact (Q2 = thin, stopped or blocked).
 const ESTRANGED = [
   { id:'start', title:'How did the distance start?', hint:'Go with the one that feels most true, not the one that sounds best.',
     opts:[
@@ -251,18 +312,8 @@ const ESTRANGED = [
       {t:'A falling-out over money, property, or a betrayal, and we’re both waiting for an apology.', v:'standoff'},
       {t:'I’m honestly not sure.', v:'unsure'},
     ] },
-  { id:'heard', title:'Have you heard any of these from {them}?', hint:'Tick all that fit, then continue.', multi:true,
-    opts:[
-      {t:'“We’re just really busy.”', v:'fade'},
-      {t:'“I’m done. Don’t contact me.”', v:'rupture'},
-      {t:'Words like toxic, boundaries, trauma, or narcissist', v:'rewrite'},
-      {t:'Plans and replies come through {their} partner', v:'household'},
-      {t:'Drinking, temper, or how the grandkids were treated came up', v:'shielded'},
-      {t:'“Not until you apologize.”', v:'standoff'},
-      {t:'None of these', v:'none', excl:true},
-    ] },
-  { id:'duration', title:'How long since you had a real conversation?',
-    opts:[ {t:'Under 6 months', v:'<6m'}, {t:'6 to 12 months', v:'6-12m'}, {t:'1 to 3 years', v:'1-3y'}, {t:'More than 3 years', v:'3y+'} ] },
+  HEARD,
+  { id:'duration', title:'How long since you had a real conversation?', opts:DURATION_OPTS },
   { id:'messages', title:'When you send {them} a message, what usually happens?',
     opts:[
       {t:'It’s read quickly, but no reply', v:'read-no-reply'},
@@ -278,32 +329,12 @@ const ESTRANGED = [
       {t:'{They} {replies} on birthdays or holidays', v:'holidays'},
       {t:'Nothing gets through', v:'none', excl:true},
     ] },
-  { id:'tried', title:'What have you already tried?', hint:'Tick all that fit, then continue.', multi:true,
-    opts:[
-      {t:'A long letter or message explaining my side', v:'letter'},
-      {t:'Apologizing more than once', v:'apologise'},
-      {t:'Asking a relative to talk to {them}', v:'relative'},
-      {t:'A heartfelt talk about our relationship', v:'talk'},
-      {t:'Cards or gifts', v:'gifts'},
-      {t:'Giving {them} space and waiting', v:'space'},
-      {t:'Therapy or counseling', v:'therapy'},
-      {t:'Nothing yet', v:'nothing', excl:true},
-    ] },
+  TRIED,
   { inter:true, title:'Here’s why none of that was your fault',
-    body:'Estrangement is a <b>safety problem</b>. Most of what loving parents try treats it like a communication problem. That’s why letters go unanswered, and why giving space can harden the silence. Two quick checks will show where your Safety Account stands.',
+    body:'Estrangement is a <b>safety problem</b>. Most of what loving parents try treats it like a communication problem. That’s why letters go unanswered, and why giving space can harden the silence. One quick check will show where your Safety Account stands.',
     btn:'Start the check' },
-  { id:'count', title:'Self-check 1. Open your messages to {them}. In the last 30 days, how many messages, calls, or cards went out from you without an answer?',
-    opts:[ {t:'None', v:'none'}, {t:'1 to 3', v:'1-3'}, {t:'4 to 10', v:'4-10'}, {t:'More than 10', v:'10+'} ] },
-  { id:'portrait', title:'Self-check 2. Without looking anything up, could you name where {they} {works} now, {their} closest friend, and one thing {they} {loves} right now?',
-    opts:[ {t:'All three', v:'three'}, {t:'Two', v:'two'}, {t:'One', v:'one'}, {t:'None', v:'none'} ] },
-  { id:'situation', title:'Are any of these part of your situation?', hint:'Tick all that fit, then continue.', multi:true,
-    opts:[
-      {t:'Grandchildren I’m not seeing', v:'grandchildren'},
-      {t:'My spouse and I see this differently', v:'spouse-split'},
-      {t:'My child struggles with addiction or mental health', v:'addiction-mh'},
-      {t:'I’m going through a divorce or a loss', v:'divorce-loss'},
-      {t:'None of these', v:'none', excl:true},
-    ] },
+  PORTRAIT,
+  SITUATION,
   { id:'goal', title:'What would mean the most to you right now?',
     opts:[
       {t:'Hearing {their} voice again', v:'voice'},
@@ -312,12 +343,42 @@ const ESTRANGED = [
       {t:'Knowing I’ve done everything I can', v:'done-everything'},
     ] },
 ];
-// Q2 "we still talk, but it's tense" = the strained track. Same questions and capture; their
-// result page recommends Catherine's live training instead of the book.
+// Still talking, but it feels tense (Q2 = strained): no questions that assume the messages stopped.
+const STRAINED = [
+  { id:'start', title:'How did things start to feel tense?', hint:'Go with the one that feels most true, not the one that sounds best.',
+    opts:[
+      {t:'There was no fight. Our talks just got shorter and more guarded.', v:'fade'},
+      {t:'There was one event everyone can name.', v:'rupture'},
+      {t:'{They} described a childhood I don’t recognize.', v:'rewrite'},
+      {t:'It started after {they} met {their} partner.', v:'household'},
+      {t:'{They} named something specific in our family {they} {needs} distance from.', v:'shielded'},
+      {t:'A falling-out over money, property, or a betrayal, and we’re both waiting for an apology.', v:'standoff'},
+      {t:'I’m honestly not sure.', v:'unsure'},
+    ] },
+  HEARD,
+  { id:'duration', title:'How long has it felt this way?', opts:DURATION_OPTS },
+  TRIED,
+  { inter:true, title:'Here’s why none of that was your fault',
+    body:'Tension like this is usually a <b>safety problem</b>, not a communication problem. That’s why explaining yourself better rarely helps, and why it can feel like walking on eggshells. One quick check will show where your Safety Account stands.',
+    btn:'Start the check' },
+  PORTRAIT,
+  SITUATION,
+  { id:'goal', title:'What would mean the most to you right now?',
+    opts:[
+      {t:'Talking without it feeling tense', v:'ease'},
+      {t:'Seeing my grandchildren more', v:'grandchildren'},
+      {t:'Sleeping without replaying it all', v:'sleep'},
+      {t:'Knowing I’m doing the right things', v:'done-everything'},
+    ] },
+];
 
 /* ───────────── engine ───────────── */
 const state = { i:0, list:COMMON.concat(ESTRANGED), answers:{}, started:false };
+const PROGRESS_KEY = 'wh_quiz_progress';
 
+function branch(){ state.list = COMMON.concat(state.answers.contact === 'strained' ? STRAINED : ESTRANGED); }
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); }
 function pron(text){
   const who = state.answers.who || 'children';
   const p = Object.assign({}, QuizScore.PRONOUNS[who], VERBS[who]);
@@ -329,7 +390,18 @@ function pron(text){
   });
 }
 
-function render(){
+// Progress survives a reload or an interrupted visit (same tab, 2 hours).
+function saveProgress(){ try{ sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({ i:state.i, answers:state.answers, started:state.started, ts:Date.now() })); }catch(e){} }
+function loadProgress(){
+  try{
+    const p = JSON.parse(sessionStorage.getItem(PROGRESS_KEY) || 'null');
+    if (!p || Date.now() - p.ts > 2*3600e3 || !p.answers) return;
+    state.answers = p.answers; state.started = !!p.started; branch();
+    state.i = Math.max(0, Math.min(p.i|0, state.list.length - 1));
+  }catch(e){}
+}
+
+function render(focus){
   const q = state.list[state.i];
   const host = $('qhost');
   const realQs = state.list.filter(x=>!x.inter).length;
@@ -339,39 +411,58 @@ function render(){
   const pct = Math.round(answered/realQs*100);
   $('qpct').textContent = pct + '%';
   $('qbar').style.width = Math.max(pct,4) + '%';
+  const backHtml = state.i>0 ? `<button type="button" class="backlink" id="q-back">← Back</button>` : '';
 
   if (q.inter){
-    host.innerHTML = `<div class="card inter fade-in"><div class="kicker">A note from Catherine</div><div class="qtitle">${q.title}</div><p>${q.body}</p>
-      <button class="btn" onclick="next()">${q.btn}</button></div>`;
-    return;
-  }
-  const prev = state.answers[q.id];
-  const opts = q.opts.map((o,idx)=>{
-    const on = q.multi ? (Array.isArray(prev) && prev.includes(o.v)) : prev === o.v;
-    return `<label class="opt${on?' sel':''}"><input type="${q.multi?'checkbox':'radio'}" name="cur" value="${idx}"${on?' checked':''}> ${pron(o.t)}</label>`;
-  }).join('');
-  host.innerHTML = `<div class="card fade-in">
-    <div class="qtitle">${pron(q.title)}</div>${q.hint?`<div class="qhint">${q.hint}</div>`:''}
-    <div class="opts">${opts}</div>
-    ${q.multi?`<button class="btn" style="margin-top:20px" onclick="pickMulti()">Continue</button>`:''}
-    ${state.i>0?`<button class="backlink" onclick="back()">← Back</button>`:''}
-  </div>`;
-  host.querySelectorAll('.opt input').forEach(inp=>{
-    inp.addEventListener('change', e=>{
-      if(q.multi){
+    host.innerHTML = `<div class="card inter fade-in"><div class="kicker">A note from Catherine</div><h2 class="qtitle" tabindex="-1">${q.title}</h2><p>${q.body}</p>
+      <button type="button" class="btn" id="q-next">${q.btn}</button>${backHtml}</div>`;
+    $('q-next').addEventListener('click', next);
+  } else {
+    const prev = state.answers[q.id];
+    const sr = `<span class="sr-only">Question ${answered+1} of ${realQs}. </span>`;
+    let opts;
+    if (q.multi){
+      opts = q.opts.map((o,idx)=>{
+        const on = Array.isArray(prev) && prev.includes(o.v);
+        return `<label class="opt${on?' sel':''}"><input type="checkbox" value="${idx}"${on?' checked':''}> ${pron(o.t)}</label>`;
+      }).join('');
+      opts = `<div class="opts" role="group" aria-labelledby="q-title">${opts}</div>`;
+    } else {
+      // Pick-one answers are buttons: a tap, Enter or Space picks and moves on; arrow keys never auto-advance.
+      opts = q.opts.map((o,idx)=>{
+        const on = prev === o.v;
+        return `<button type="button" class="opt${on?' sel':''}" data-i="${idx}" aria-pressed="${on}"><span class="dot" aria-hidden="true"></span><span>${pron(o.t)}</span></button>`;
+      }).join('');
+      opts = `<div class="opts" role="group" aria-labelledby="q-title">${opts}</div>`;
+    }
+    host.innerHTML = `<div class="card fade-in">
+      <h2 class="qtitle" id="q-title" tabindex="-1">${sr}${pron(q.title)}</h2>${q.hint?`<div class="qhint">${q.hint}</div>`:''}
+      ${opts}
+      ${q.multi?`<button type="button" class="btn" id="q-cont" style="margin-top:20px">Continue</button><div class="err" id="q-err" role="alert" hidden>Tick at least one answer, or “None of these”.</div>`:''}
+      ${backHtml}
+    </div>`;
+    if (q.multi){
+      host.querySelectorAll('.opt input').forEach(inp=>inp.addEventListener('change', e=>{
         const o = q.opts[Number(e.target.value)];
-        if (o.excl && e.target.checked) host.querySelectorAll('.opt input').forEach(x=>{ if(x!==e.target){x.checked=false;x.closest('.opt').classList.remove('sel');} });
-        else if (e.target.checked) host.querySelectorAll('.opt input').forEach(x=>{ if(q.opts[Number(x.value)].excl){x.checked=false;x.closest('.opt').classList.remove('sel');} });
+        const all = host.querySelectorAll('.opt input');
+        if (o.excl && e.target.checked) all.forEach(x=>{ if(x!==e.target){x.checked=false;x.closest('.opt').classList.remove('sel');} });
+        else if (e.target.checked) all.forEach(x=>{ if(q.opts[Number(x.value)].excl){x.checked=false;x.closest('.opt').classList.remove('sel');} });
         const el = e.target.closest('.opt'); el.classList.toggle('sel', e.target.checked);
         el.classList.remove('blink'); if (e.target.checked){ void el.offsetWidth; el.classList.add('blink'); }
-        return;
-      }
-      host.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
-      e.target.closest('.opt').classList.add('sel', 'blink');
-      host.querySelectorAll('.opt input').forEach(x=>{ if (x !== e.target) x.disabled = true; });
-      setTimeout(()=>pick(Number(e.target.value)), 540);
-    });
-  });
+        $('q-err').hidden = true;
+      }));
+      $('q-cont').addEventListener('click', pickMulti);
+    } else {
+      host.querySelectorAll('button.opt').forEach(b=>b.addEventListener('click', ()=>{
+        if (host.dataset.busy) return; host.dataset.busy = '1';
+        host.querySelectorAll('button.opt').forEach(x=>{ x.classList.remove('sel'); x.setAttribute('aria-pressed','false'); });
+        b.classList.add('sel','blink'); b.setAttribute('aria-pressed','true');
+        setTimeout(()=>{ delete host.dataset.busy; pick(Number(b.dataset.i)); }, 540);
+      }));
+    }
+  }
+  if (state.i>0) $('q-back').addEventListener('click', back);
+  if (focus){ const t = host.querySelector('.qtitle'); if (t) t.focus({preventScroll:true}); }
 }
 
 function firstAnswer(){
@@ -382,31 +473,97 @@ function firstAnswer(){
 function pick(idx){
   const q = state.list[state.i];
   state.answers[q.id] = q.opts[idx].v;
+  if (q.id === 'contact') branch();
   firstAnswer();
   next();
 }
 function pickMulti(){
   const q = state.list[state.i];
-  state.answers[q.id] = [...document.querySelectorAll('#qhost input:checked')].map(i=>q.opts[Number(i.value)].v);
+  const vals = [...document.querySelectorAll('#qhost input:checked')].map(i=>q.opts[Number(i.value)].v);
+  if (!vals.length){ $('q-err').hidden = false; return; } // an empty tick list would read as "nothing" to the scoring
+  state.answers[q.id] = vals;
   firstAnswer();
   next();
 }
 function next(){
   state.i++;
   if (state.i >= state.list.length){ showCalc(); return; }
-  render(); window.scrollTo({top:0});
+  saveProgress();
+  render(true); window.scrollTo({top:0});
 }
-function back(){ if(state.i>0){ state.i--; render(); window.scrollTo({top:0}); } }
+function back(){ if(state.i>0){ state.i--; saveProgress(); render(true); window.scrollTo({top:0}); } }
+
+// Only the answers to the questions on this parent's path (an answer from the other branch, left behind
+// by going back and changing Q2, never reaches the scoring).
+function pathAnswers(){
+  const ids = new Set(state.list.filter(q=>!q.inter).map(q=>q.id));
+  const out = {};
+  for (const k of Object.keys(state.answers)) if (ids.has(k)) out[k] = state.answers[k];
+  return out;
+}
 
 /* ───────────── calculating → gate ───────────── */
+const TEASE = {
+  'fade':      'No fight and no slammed door: contact quietly started to cost {them} something.',
+  'rupture':   'One day everyone can name, and a fault line that was building long before it.',
+  'rewrite':   '{They} {is} telling you how it felt to be {them} in your house, in the only words {they} {has} for it.',
+  'household': 'The distance arrived with a person. {They} chose a household, and a household has a door.',
+  'shielded':  'The distance is a shield, held for a reason {they} can name.',
+  'standoff':  'Both sides are waiting for an apology, and nobody wins a standoff.',
+};
+let scored = null;
 function showCalc(){
-  const ticks = ['Matching your pattern', 'Reading your silence', 'Checking your Safety Account'];
+  scored = QuizScore.score(pathAnswers());
+  const ticks = ['Matching your pattern', scored.track === 'strained' ? 'Reading the tension' : 'Reading your silence', 'Checking your Safety Account'];
   $('ticks').innerHTML = ticks.map(t=>`<li>${t}</li>`).join('');
   $('quiz').hidden = true; $('calc').hidden = false; window.scrollTo({top:0});
   const lis = $('ticks').querySelectorAll('li');
-  lis.forEach((li,i)=> setTimeout(()=>li.classList.add('on'), 1100*(i+1)));
-  setTimeout(()=>{ $('calc').hidden = true; $('gate').hidden = false; window.scrollTo({top:0}); $('g-fname').focus(); }, 4500);
+  lis.forEach((li,i)=> setTimeout(()=>li.classList.add('on'), 600*(i+1)));
+  setTimeout(showGate, 2400);
 }
+function showGate(){
+  const p = scored.pattern, name = p.name.replace(/^The /, 'the ');
+  $('g-title').innerHTML = scored.confidence === 'unsure'
+    ? `Your closest match is <em>${name}</em> pattern.`
+    : `Your family is in <em>${name}</em> pattern.`;
+  $('g-tease').textContent = pron(TEASE[p.key]);
+  const items = ['Your Safety Account score, and what it means',
+    scored.track === 'strained' ? 'The first step that fits a relationship where you still talk' : 'Your kind of silence, and what it asks of you',
+    'What backfires in ' + name + ' pattern',
+    'A short video Catherine recorded for parents in it'];
+  $('g-list').innerHTML = items.map(t=>`<li>${esc(t)}</li>`).join('');
+  $('calc').hidden = true; $('gate').hidden = false; window.scrollTo({top:0});
+  $('g-title').focus({preventScroll:true});
+}
+
+/* ───────────── email typo check (suggests, never blocks) ───────────── */
+const DOMAINS = ['gmail.com','yahoo.com','hotmail.com','aol.com','outlook.com','icloud.com','comcast.net','msn.com','live.com','att.net','sbcglobal.net','verizon.net','me.com','bellsouth.net','cox.net','charter.net','ymail.com','rocketmail.com','mac.com','protonmail.com'];
+function dist(a,b){ // Levenshtein, small strings only
+  const m=a.length,n=b.length; if (Math.abs(m-n)>2) return 9;
+  let prev=[...Array(n+1).keys()];
+  for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; }
+  return prev[n];
+}
+function suggestEmail(email){
+  const at = email.lastIndexOf('@'); if (at < 1) return null;
+  const local = email.slice(0, at), dom = email.slice(at+1).toLowerCase();
+  if (!dom || DOMAINS.includes(dom)) return null;
+  let best = null, bd = dom.length < 9 ? 2 : 3; // up to 1 slip in a short domain, 2 in a longer one
+  for (const d of DOMAINS){ const x = dist(dom, d); if (x < bd){ bd = x; best = d; } }
+  if (!best && /\.(con|cmo|cm|om|comm|ocm|vom|xom|c0m)$/.test(dom)) best = dom.replace(/\.[a-z0-9]+$/, '.com');
+  return best && best !== dom ? local + '@' + best : null;
+}
+let suggested = null;
+function checkEmail(){
+  const box = $('g-suggest');
+  suggested = suggestEmail($('g-email').value.trim());
+  if (!suggested){ box.hidden = true; box.innerHTML = ''; return; }
+  box.innerHTML = `Did you mean <b>${esc(suggested)}</b>? <button type="button" id="g-fix">Yes, fix it</button>`;
+  box.hidden = false;
+  $('g-fix').addEventListener('click', ()=>{ $('g-email').value = suggested; box.hidden = true; $('g-email').focus(); });
+}
+$('g-email').addEventListener('blur', checkEmail);
+$('g-email').addEventListener('input', ()=>{ if (!$('g-suggest').hidden) checkEmail(); });
 
 function carry(){
   // Non-PII context only: campaign params and the click id ride through to the result page and checkout.
@@ -415,47 +572,86 @@ function carry(){
   return out;
 }
 
+// POST /quiz-lead with one retry. true = the worker took it (2xx). Each try gets its own time limit so a slow
+// network never holds the parent on the form for long.
+async function postLead(payload){
+  for (const wait of [3000, 2500]){
+    const ctl = new AbortController(); const timer = setTimeout(()=>ctl.abort(), wait);
+    try{
+      const r = await fetch(API+'/quiz-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal,keepalive:true});
+      clearTimeout(timer);
+      if (r.ok) return true;
+      if (r.status >= 400 && r.status < 500) return false; // a rejected payload will not pass on a retry
+    }catch(err){ clearTimeout(timer); }
+  }
+  return false;
+}
+
+let submitting = false;
 async function submitGate(e){
   e.preventDefault();
+  if (submitting) return false;
   const fname = $('g-fname').value.trim(), email = $('g-email').value.trim();
-  if (!fname || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $('g-err').style.display='block'; return false; }
-  $('g-err').style.display='none';
+  const badName = !fname, badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  $('g-fname').setAttribute('aria-invalid', badName); $('g-email').setAttribute('aria-invalid', badEmail);
+  if (badName || badEmail){
+    $('g-err').textContent = badName && badEmail ? 'Please enter your first name and a valid email.' : badName ? 'Please enter your first name.' : 'Please check your email address.';
+    $('g-err').hidden = false; (badName ? $('g-fname') : $('g-email')).focus(); return false;
+  }
+  $('g-err').hidden = true;
+  submitting = true;
   const btn = $('g-btn'); btn.disabled = true; btn.textContent = 'One moment…';
 
-  const res = QuizScore.score(state.answers);
+  const answers = pathAnswers();
+  const res = scored || QuizScore.score(answers);
+  const phone = $('g-phone').value.trim();
   const r = (crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
   // Result-video hook (v2 call page): H1/H2 are two openings of the same video, split 50/50 and tagged quiz-hook-h1/h2.
   const hook = Math.random() < 0.5 ? 'H1' : 'H2';
   // email/phone stay on this device only (never in a URL): the call page prefills its application with them.
-  const result = { r, first:fname, email, phone:$('g-phone').value.trim(), hook, who:res.who, track:res.track, pattern:res.pattern, silence:res.silence,
-    safety:res.safety, band:res.band, goal:state.answers.goal || '', ts:Date.now(),
-    // the four answers the Clarity Call application would otherwise ask again (call page maps them, same device only)
-    a:{ contact:state.answers.contact, duration:state.answers.duration, tried:state.answers.tried || [], situation:state.answers.situation || [] } };
-  try{ localStorage.setItem('wh_quiz', JSON.stringify(result)); }catch(err){}
+  const result = { r, first:fname, email, phone, hook, who:res.who, track:res.track, pattern:res.pattern, silence:res.silence,
+    safety:res.safety, band:res.band, confidence:res.confidence, concern:res.concern, boundary:res.boundary,
+    goal:answers.goal || '', ts:Date.now(),
+    // answers the result page personalizes with, and the four the Clarity Call application would otherwise ask again (same device only)
+    a:{ contact:answers.contact, duration:answers.duration, tried:answers.tried || [], situation:answers.situation || [],
+        start:answers.start || '', heard:answers.heard || [], messages:answers.messages || '', leaks:answers.leaks || [] } };
 
   if (window.LIVE){
-    const payload = { r, first_name:fname, email, phone:$('g-phone').value.trim() || undefined, sms_consent:$('g-sms').checked,
+    const payload = { r, first_name:fname, email, phone:phone || undefined, sms_consent:$('g-sms').checked,
       src:SRC, who:res.who, track:res.track, pattern:res.pattern.name, silence:res.silence, safety:res.safety,
       band:res.band ? res.band.label : null, fields:res.fields, hook,
       utm: Object.fromEntries([...QS].filter(([k])=>/^utm_/i.test(k))),
       // browser time zone: lets a follow-up text land in the parent's own daytime (the worker keeps real zones only)
       tz: (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(err){ return undefined; } })() };
-    // Fail-open: the lead call gets ~2.5s, then the result shows regardless.
-    const ctl = new AbortController(); const timer = setTimeout(()=>ctl.abort(), 2500);
-    try{ await fetch(API+'/quiz-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal,keepalive:true}); }catch(err){}
-    clearTimeout(timer);
-    try{ fbq('track','Lead',{content_name:'Silence Quiz'},{eventID:r}); }catch(err){}
+    const saved = await postLead(payload);
+    result.lead = saved ? 'saved' : 'pending';
+    try{
+      localStorage.setItem('wh_quiz', JSON.stringify(result));
+      // Not saved: the result page sends it again and only then counts the Lead.
+      if (saved) localStorage.removeItem('wh_pending_lead'); else localStorage.setItem('wh_pending_lead', JSON.stringify(payload));
+    }catch(err){}
     try{ navigator.sendBeacon(API+'/pv','quiz-gate'); }catch(err){}
+    // Lead counts only a lead the worker took, once per quiz result (eventID r also dedupes any server-side copy).
+    if (saved){
+      try{ fbq('track','Lead',{content_name:'Silence Quiz'},{eventID:r}); localStorage.setItem('wh_lead_fired', r); }catch(err){}
+      await new Promise(ok=>setTimeout(ok, 300)); // give the pixel a moment before the page changes
+    }
+  } else {
+    result.lead = 'preview';
+    try{ localStorage.setItem('wh_quiz', JSON.stringify(result)); }catch(err){}
   }
-  // One page per pattern (silence-<slug>.html); score, silence and name come from storage, never the URL.
-  // ?to=call previews the v2 result page (call-<slug>.html: video + Clarity Call) while it is in draft.
+  try{ sessionStorage.removeItem(PROGRESS_KEY); }catch(err){}
+  // One page per pattern; score, silence and name come from storage, never the URL.
   // On quiz.parentingadultstoday.com (its own Pages site, Nov 30 2026) the call pages are the only result pages, so they are the default there.
+  // Elsewhere ?to=call previews them; without it the book domain's silence-<slug>.html pages are used.
   const p = carry(); p.set('r', r);
-  location.href = (QS.get('to') === 'call' || /^quiz\./.test(location.hostname) ? 'call-' : 'silence-') + res.pattern.slug + '.html?' + p.toString();
+  location.href = (QS.get('to') === 'call' || /^quiz\./.test(location.hostname) || !window.LIVE ? 'call-' : 'silence-') + res.pattern.slug + '.html?' + p.toString();
   return false;
 }
+$('g-form').addEventListener('submit', submitGate);
 
-render();
+loadProgress();
+render(false);
 </script>
 <script>try{if(window.LIVE)navigator.sendBeacon('https://pact-funnel-api.alex-f42.workers.dev/pv','quiz')}catch(e){}</script>
 </body>

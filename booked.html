@@ -231,19 +231,23 @@
     ul.fasc.two li{break-inside:avoid}
   }
 </style>
+<script>window.LIVE = /parentingadultstoday\.com$/.test(location.hostname);</script>
 <!-- Meta Pixel -->
 <script>
+if (window.LIVE) {
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','1511568519903735');fbq('init','1387545469584384');
-fbq('track','PageView');</script>
+fbq('track','PageView');
+}
+</script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1511568519903735&ev=PageView&noscript=1"/></noscript>
 <!-- Hyros Universal Tracking -->
 <script>
-(function(){
+if (window.LIVE) (function(){
 var s = document.createElement('script');
 s.type = 'text/javascript';
 s.src = "https://215347.t.hyros.com/v1/lst/universal-script?ph=80e0d167794caa546cdc56006c3b29ced01bd1778457b28346daf7acb5660416&tag=!clicked&ref_url=" + encodeURI(document.URL);
@@ -251,16 +255,25 @@ document.head.appendChild(s);
 })();
 </script>
 <!-- Callix pixel (added Dec 3 2026) -->
-<script src="https://app.callix.io/pixel/v1/track.js" data-callix-id="j57bc0zksst9bv24w0yyj6bfs18jwsx2" async></script>
+<script>
+if (window.LIVE) (function(){
+var s = document.createElement('script');
+s.async = true;
+s.src = "https://app.callix.io/pixel/v1/track.js";
+s.setAttribute('data-callix-id', 'j57bc0zksst9bv24w0yyj6bfs18jwsx2');
+document.head.appendChild(s);
+})();
+</script>
 <script>try{localStorage.setItem('wh_lp','quiz')}catch(e){}</script>
-<script>window.LIVE = /parentingadultstoday\.com$/.test(location.hostname);</script>
 <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18385634480"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'AW-18385634480');
+  if (window.LIVE) {
+    var gs=document.createElement('script');gs.async=true;gs.src='https://www.googletagmanager.com/gtag/js?id=AW-18385634480';document.head.appendChild(gs);
+    gtag('js', new Date());
+    gtag('config', 'AW-18385634480');
+  }
 </script>
 </head>
 <body>
@@ -340,6 +353,11 @@ document.head.appendChild(s);
   .bk-list{margin:0;padding-left:22px}
   .bk-list li{margin:0 0 10px;line-height:1.5}
   .bk-list b{color:var(--sq-ink)}
+  .qr-card p.bk-when{background:#fff;border:2px solid var(--sq-ink);border-radius:12px;padding:10px 14px;margin:12px 0 0;font-weight:700;color:var(--sq-ink)}
+  .qr-card .bk-step p.bk-fallback{margin-top:10px;font-size:16.5px;color:var(--sq-muted)}
+  .bk-fallback a,.bk-help a{color:var(--sq-ink);font-weight:700;overflow-wrap:anywhere}
+  .bk-video:focus-visible{outline:4px solid var(--sq-blue);outline-offset:3px}
+  footer a{color:#ddd}
   @media(max-width:600px){.bk-step{padding:14px}.bk-top{gap:10px}.bk-n{width:34px;height:34px;font-size:17px}.bk-t{font-size:20px}.qr-card .bk-step p{font-size:17.5px}.qr-card p.bk-also{font-size:17px}.bk-cal button{flex:1 1 100%}}
 </style>
 <div class="wrap">
@@ -353,7 +371,7 @@ document.head.appendChild(s);
         <!-- The post-booking video every RCC booker sees, hosted by us (same film as Wistia ukhhw6wiwf, 2:35). It streams from R2
              through the worker's /watch/quiz/ route like the result clips. Moving thumbnail = it plays muted on a loop;
              the first tap restarts it from the top with sound. -->
-        <div class="bk-video" id="bkwrap">
+        <div class="bk-video" id="bkwrap" role="button" tabindex="0" aria-label="Play Catherine’s message with sound">
           <video id="bkvideo" autoplay muted loop playsinline preload="metadata" poster="assets/booked-poster.jpg" src="https://pact-funnel-api.alex-f42.workers.dev/watch/quiz/POST-BOOKING.mp4"></video>
           <div class="bk-sound" id="bksound">
             <div class="bk-badge"><svg viewBox="0 0 24 24" fill="#0d0d0d"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg><span>Tap for sound</span></div>
@@ -366,6 +384,7 @@ document.head.appendChild(s);
       <div class="bk-step">
         <div class="bk-top"><span class="bk-n">2</span><div class="bk-t">Add this to your calendar.</div></div>
         <p>Do it now so it doesn’t slip. We text and email your Zoom link 15 minutes before the call.</p>
+        <p class="bk-when" id="bk-when" hidden></p>
         <!-- Shown only when the page knows the call time (see the script at the bottom). -->
         <div class="bk-cal" id="bk-cal">
           <button type="button" id="bk-gcal">Add to Google Calendar</button>
@@ -375,9 +394,11 @@ document.head.appendChild(s);
       <div class="bk-step">
         <div class="bk-top"><span class="bk-n">3</span><div class="bk-t">Reply <em>YES</em> to our text.</div></div>
         <p>Your call isn’t confirmed until you reply YES. Check your phone. Our text should reach you in a minute or two.</p>
+        <p class="bk-fallback">No text after 10 minutes, or no mobile phone? Email <a href="mailto:info@parentingadultchildrentoday.com?subject=Confirming%20my%20Clarity%20Call">info@parentingadultchildrentoday.com</a> with your name and we’ll confirm your call for you.</p>
       </div>
     </div>
-    <p class="qr-note bk-also"><b>One more thing:</b> bring your spouse. If you’re married, your advisor needs you both on the call.</p>
+    <p class="qr-note bk-also"><b>One more thing:</b> if you’re married, plan to join together. Your advisor will want to hear from you both.</p>
+    <p class="bk-help" style="font-size:16.5px;margin:12px 0 0">Need to change the time? Reply to your confirmation email, or email <a href="mailto:info@parentingadultchildrentoday.com?subject=Reschedule%20my%20Clarity%20Call">info@parentingadultchildrentoday.com</a>.</p>
     <div class="bk-sec">
       <div class="qr-sechead">What happens on the call</div>
       <ol class="bk-list">
@@ -444,7 +465,7 @@ document.head.appendChild(s);
 
 <footer>
   <div class="wrap">
-    <p style="margin-bottom:8px">© 2026 Parenting Adult Children Today · All rights reserved · Privacy · Terms · Refunds · info@parentingadultchildrentoday.com</p>
+    <p style="margin-bottom:8px">© 2026 Parenting Adult Children Today · All rights reserved · <a href="https://parentingadultstoday.com/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://parentingadultstoday.com/terms" target="_blank" rel="noopener">Terms</a> · <a href="mailto:info@parentingadultchildrentoday.com">info@parentingadultchildrentoday.com</a></p>
     <p style="margin:0;max-width:760px;margin-inline:auto">Results vary. Reconciliation depends on many factors including the participation of others; no outcome is promised or implied. This program provides educational content and is not therapy or a substitute for licensed mental-health care.</p>
   </div>
 </footer>
@@ -460,9 +481,14 @@ document.head.appendChild(s);
   if (first) document.getElementById('bk-first').textContent = ', ' + first;
   // Schedule pixel. The worker also sends a server-side Schedule for every [Q] booking with
   // event_id "qsched:<sha256 of the email>". Using the same id here lets Meta count each booking once.
-  // No email on this device = no browser event (the server one still fires), so it never double counts.
+  // The browser event fires only once the worker confirms an upcoming [Q] appointment for this email (/quiz-appt):
+  // wh_call is saved before the time is picked, so on its own it does not prove a booking.
+  // No confirmation = no browser event (the server one still fires), so it never double counts.
   var email = who && who.email ? String(who.email).trim().toLowerCase() : '';
-  if (LIVE && email && window.crypto && crypto.subtle){
+  var scheduled = false;
+  function fireSchedule(){
+    if (scheduled || !LIVE || !email || !window.crypto || !crypto.subtle) return;
+    scheduled = true;
     crypto.subtle.digest('SHA-256', new TextEncoder().encode(email)).then(function(buf){
       var id = 'qsched:' + Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
       if (localStorage.getItem('wh_sched') === id) return; // already fired for this person on this device
@@ -488,30 +514,36 @@ document.head.appendChild(s);
     calUrl.g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + utc(s) + '/' + utc(e) + '&details=' + note;
     calUrl.o = 'https://outlook.live.com/calendar/deeplink/compose?path=/calendar/action/compose&rru=addevent&startdt=' + utc(s, 1) + '&enddt=' + utc(e, 1) + '&subject=' + title + '&body=' + note;
     document.getElementById('bk-cal').classList.add('on');
+    // The confirmed time, in the parent's own time zone.
+    try {
+      var when = new Date(s).toLocaleString(undefined, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      var w = document.getElementById('bk-when'); w.textContent = 'Your call: ' + when + ' (your time).'; w.hidden = false;
+    } catch(e){}
     return true;
   }
   function askCal(n){
     fetch('https://pact-funnel-api.alex-f42.workers.dev/quiz-appt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email }) })
       .then(function(r){ return r.json(); })
       .then(function(j){
-        if (j && j.start && showCal(j)){ try { localStorage.setItem('wh_appt', JSON.stringify({ email: email, start: j.start, end: j.end })); } catch(e){} return; }
+        if (j && j.start && showCal(j)){ fireSchedule(); try { localStorage.setItem('wh_appt', JSON.stringify({ email: email, start: j.start, end: j.end })); } catch(e){} return; }
         if (n < 2) setTimeout(function(){ askCal(n + 1); }, 4000); // the booking can take a few seconds to show up
       }).catch(function(){});
   }
   if (email){
     var kept = null; try { kept = JSON.parse(localStorage.getItem('wh_appt') || 'null'); } catch(e){}
     if (kept && kept.email === email) showCal(kept);
-    askCal(0);
+    if (LIVE) askCal(0); // the lookup is a production call: never from a preview
   }
   // Post-booking video: plays muted on a loop as a moving thumbnail. First tap restarts it with sound; later taps pause/play.
   var v = document.getElementById('bkvideo'), wrap = document.getElementById('bkwrap'), paused = document.getElementById('bkpaused'), heard = false;
+  wrap.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); wrap.click(); } });
   wrap.addEventListener('click', function(){
     if (!heard){ heard = true; v.loop = false; v.currentTime = 0; v.muted = false; v.volume = 1; document.getElementById('bksound').classList.add('off'); v.play().catch(function(){}); return; }
     if (v.paused){ v.play(); paused.style.display = 'none'; } else { v.pause(); paused.style.display = 'flex'; }
   });
   v.addEventListener('timeupdate', function(){ if (heard && v.duration) document.getElementById('bkprog').style.width = (100 * v.currentTime / v.duration) + '%'; });
   v.addEventListener('ended', function(){ paused.style.display = 'flex'; });
-  try { navigator.sendBeacon('https://pact-funnel-api.alex-f42.workers.dev/pv','quiz-booked'); } catch(e){}
+  try { if (LIVE) navigator.sendBeacon('https://pact-funnel-api.alex-f42.workers.dev/pv','quiz-booked'); } catch(e){}
 })();
 </script>
 </body>

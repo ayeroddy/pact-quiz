@@ -231,19 +231,23 @@
     ul.fasc.two li{break-inside:avoid}
   }
 </style>
+<script>window.LIVE = /parentingadultstoday\.com$/.test(location.hostname);</script>
 <!-- Meta Pixel -->
 <script>
+if (window.LIVE) {
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','1511568519903735');fbq('init','1387545469584384');
-fbq('track','PageView');fbq('track','ViewContent',{content_name:'Silence Quiz Result Video'});</script>
+fbq('track','PageView');fbq('track','ViewContent',{content_name:'Silence Quiz Result Video'});
+}
+</script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1511568519903735&ev=PageView&noscript=1"/></noscript>
 <!-- Hyros Universal Tracking -->
 <script>
-(function(){
+if (window.LIVE) (function(){
 var s = document.createElement('script');
 s.type = 'text/javascript';
 s.src = "https://215347.t.hyros.com/v1/lst/universal-script?ph=80e0d167794caa546cdc56006c3b29ced01bd1778457b28346daf7acb5660416&tag=!clicked&ref_url=" + encodeURI(document.URL);
@@ -251,16 +255,25 @@ document.head.appendChild(s);
 })();
 </script>
 <!-- Callix pixel (added Dec 3 2026) -->
-<script src="https://app.callix.io/pixel/v1/track.js" data-callix-id="j57bc0zksst9bv24w0yyj6bfs18jwsx2" async></script>
+<script>
+if (window.LIVE) (function(){
+var s = document.createElement('script');
+s.async = true;
+s.src = "https://app.callix.io/pixel/v1/track.js";
+s.setAttribute('data-callix-id', 'j57bc0zksst9bv24w0yyj6bfs18jwsx2');
+document.head.appendChild(s);
+})();
+</script>
 <script>try{localStorage.setItem('wh_lp','quiz')}catch(e){}</script>
-<script>window.LIVE = /parentingadultstoday\.com$/.test(location.hostname);</script>
 <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18385634480"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'AW-18385634480');
+  if (window.LIVE) {
+    var gs=document.createElement('script');gs.async=true;gs.src='https://www.googletagmanager.com/gtag/js?id=AW-18385634480';document.head.appendChild(gs);
+    gtag('js', new Date());
+    gtag('config', 'AW-18385634480');
+  }
 </script>
 </head>
 <body>
@@ -279,8 +292,12 @@ document.head.appendChild(s);
 <style>
   /* HERO grid: result data + both next steps above the fold. Desktop = two columns, video on the right. */
   .qr-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:34px;align-items:start;
-    grid-template-areas:"d1 video" "note video" "line video" "steps video"}
+    grid-template-areas:"d1 video" "note video" "line video" "why video" "steps video"}
   .qr-d1{grid-area:d1}.qr-hero .qr-note{grid-area:note}.qr-hero .qr-h{grid-area:line}.qr-steps{grid-area:steps}
+  .qr-card .qr-why{grid-area:why;font-size:17.5px;line-height:1.45;margin:-4px 0 14px;color:var(--sq-body)}
+  .qr-card .qr-retake{font-size:16px;margin:0 0 10px}
+  .qr-card .qr-retake a{color:var(--sq-ink);font-weight:700}
+  .qv-player:focus-visible{outline:4px solid var(--sq-blue);outline-offset:3px}
   .qr-hero .qv-player{grid-area:video;height:min(540px,calc(100vh - 170px));min-height:330px;width:auto;max-width:none;margin:0}
   .qr-hero .qr-score{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
   .qr-hero .qr-h{font-size:clamp(26px,3.2vw,34px);margin-bottom:10px}
@@ -323,6 +340,17 @@ document.head.appendChild(s);
   .cb-eyebrow{font-size:13.5px;letter-spacing:.1em;font-weight:700;text-transform:uppercase;color:var(--sq-ink);margin-bottom:10px;text-align:center}
   .cb-intro h2{font-family:var(--sq-serif);font-weight:800;color:var(--sq-ink);font-size:clamp(23px,3.6vw,30px);line-height:1.15;text-align:center;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
   .qr-card .cb-intro p{text-align:center;color:var(--sq-body);font-size:17px;max-width:560px;margin:0 auto 18px}
+  .qr-card .cb-intro p.cb-goal{font-weight:700;color:var(--sq-ink);margin-bottom:10px}
+  .cb-proof{display:grid;gap:10px;max-width:560px;margin:0 auto 16px}
+  .cb-proof blockquote{margin:0;background:#fff;border:1.5px solid var(--sq-cream-deep);border-left:5px solid var(--sq-yellow);border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.5;font-style:italic;color:var(--sq-body)}
+  .cb-proof cite{display:block;font-style:normal;font-weight:700;font-size:14px;margin-top:6px;color:var(--sq-muted)}
+  .callbox .qr-btn.alt{background:#fff;border:2px solid var(--sq-ink)}
+  .linkbtn{font:inherit;font-weight:700;color:var(--sq-ink);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .cal-help{text-align:center;font-size:15.5px;color:var(--sq-muted);margin:12px 0 0}
+  .cal-help a,.callbox .done a[href^=mailto]{color:var(--sq-ink);font-weight:700;overflow-wrap:anywhere}
+  .callbox .done .qr-btn{font-size:19px}
+  .callbox .done .qr-btn small{font-size:15.5px}
+  .cal-preview{border:2px dashed var(--sq-ink);border-radius:16px;padding:40px 18px;text-align:center;background:#fff;font-size:17px}
   .qr-card .cb-trust{text-align:center;font-size:14px;color:var(--sq-muted);margin:12px 0 0}
   .callbox .qr-btn{margin:10px 0 6px}
   .callbox button.qr-btn{border:0;cursor:pointer;-webkit-appearance:none;appearance:none}
@@ -351,7 +379,8 @@ document.head.appendChild(s);
   /* Phone: data, pattern line, 1 watch (wide video preview), 2 book (full-width button), then the reassurance note. */
   @media(max-width:699px){
     .wrap{padding:0 12px}
-    .qr-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"d1" "line" "s1" "video" "s2" "note"}
+    .qr-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"d1" "line" "why" "s1" "video" "s2" "note"}
+    .qr-card .qr-why{font-size:16px;margin:-4px 0 10px}
     .qr-steps{display:contents}
     .qr-step:first-child{grid-area:s1;margin-bottom:8px}
     .qr-step:last-child{grid-area:s2;margin-top:10px;align-items:center}
@@ -424,6 +453,7 @@ document.head.appendChild(s);
   .qr-sec li{position:relative;padding-left:32px;margin:0 0 12px;line-height:1.55}
   .qr-sec li::before{content:"✕";position:absolute;left:4px;color:#b5352a;font-weight:800}
   .qr-first{background:var(--sq-yellow);border:2px solid var(--sq-ink);border-radius:14px;padding:14px 18px;margin:0;color:var(--sq-ink)}
+  .qr-card .qr-care{background:var(--sq-cream);border-radius:14px;padding:14px 18px;margin:14px 0 0;font-size:17px;line-height:1.5}
   .qr-timeline{font-style:italic;color:var(--sq-muted)}
   .qr-rec{background:var(--sq-yellow);border:2px solid var(--sq-ink);border-radius:14px;padding:14px 18px;margin:0 0 6px;color:var(--sq-ink)}
   @media(max-width:600px){.qr-card{padding:16px 14px;border-radius:16px;margin:10px auto 4px;font-size:19.5px;line-height:1.5}.qr-card p{margin-bottom:10px}.qr-sec{padding-top:12px;margin-top:12px}.qr-eyebrow{margin-bottom:8px}.qr-love{font-size:19px}.qr-score{font-size:26px}.qr-note{font-size:15.5px;padding:8px 12px;margin-bottom:12px}.qr-h{font-size:27px}.qr-btn{font-size:20px;padding:8px 8px 8px 22px}.qr-btn::after{flex-basis:46px;height:46px}.qr-bands span:nth-child(2),.qr-bands span:nth-child(3){display:none}}
@@ -440,10 +470,12 @@ document.head.appendChild(s);
         <p class="qr-score">Your Safety Account: <b id="qr-score">—</b><span id="qr-band"></span></p>
         <div class="qr-bar"><i id="qr-fill" style="left:50%"></i></div>
         <div class="qr-bands"><span>Overdrawn</span><span>Running Low</span><span>Rebuilding</span><span>Steady</span></div>
+        <p class="qr-retake" id="qr-retake" hidden><a href="quiz.html">Retake the 2-minute quiz →</a></p>
       </div>
-      <p class="qr-note">A low number is not a verdict on your love. Every point of it is in your hands.</p>
+      <p class="qr-note">Your score is not a verdict on your love. Every point of it is in your hands.</p>
       <h2 class="qr-h" id="qr-line"></h2>
-      <div class="qv-player" id="qvwrap">
+      <p class="qr-why" id="qr-why" hidden></p>
+      <div class="qv-player" id="qvwrap" role="button" tabindex="0" aria-label="Play Catherine’s video with sound">
         <video id="qvvideo" autoplay muted playsinline preload="auto" poster="assets/quiz-poster.jpg"></video>
         <div class="qv-sound" id="qvsound">
           <div class="qv-badge"><svg viewBox="0 0 24 24" fill="#0d0d0d"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg><span class="qv-badge-t">Tap for sound</span></div>
@@ -465,7 +497,13 @@ document.head.appendChild(s);
         <div class="cb-intro" id="cb-intro">
           <div class="cb-eyebrow">Free Relationship Clarity Call · 30 minutes on Zoom</div>
           <h2>Talk it through with a PACT advisor. Leave with your first step.</h2>
-          <p>It’s thirty minutes with a member of Catherine’s team, on your pattern, your silence and what you’ve already tried. You leave knowing what the first move is for your family, whether or not you ever join a program. Spouses are warmly welcome. No one can promise a particular outcome with your child, and no one will pressure you.</p>
+          <p class="cb-goal" id="cb-goal" hidden></p>
+          <p>It’s thirty minutes with a member of Catherine’s team, for parents who want personal help: your pattern, where things stand and what you’ve already tried. You leave knowing the first move for your family. If PACT’s paid support could be a fit, your advisor will walk you through it; if not, they’ll say so. If you’re married, plan to join together. No one can promise a particular outcome with your child, and no one will pressure you.</p>
+          <div class="cb-proof">
+            <blockquote data-proof="a">“I sent my adult child a text… and she responded: ‘I appreciate your honesty and your apology. I’ll give you the space you asked for — I’m open to talking when you’re ready.’ These are major steps forward.”<cite>Tricia, PACT member</cite></blockquote>
+            <blockquote data-proof="b">“It was so empowering and encouraging… It’s giving me courage to get ready to have a conversation with my daughter.”<cite>Linda, PACT member</cite></blockquote>
+            <blockquote data-proof="c" hidden>“We are already applying some of the things we’ve learned in our interactions with our son. The byproduct we did not anticipate is actually talking with each other about our relationship.”<cite>PACT members (a couple)</cite></blockquote>
+          </div>
           <div id="cb-startwrap">
             <button class="qr-btn" id="cb-start" type="button"><span>Book my Clarity Call<small>One quick question first, then pick your time</small></span></button>
             <p class="cb-trust">🔒 Private and confidential · reviewed by a real person on Catherine’s team · no obligation</p>
@@ -500,15 +538,18 @@ document.head.appendChild(s);
         <div class="done" id="approved" hidden>
           <div class="step" style="text-align:center">Step 2 of 2 · choose your time</div>
           <h2>Pick your time, <span id="ap-name"></span>.</h2>
-          <p>Your answers are on their way to Catherine's team so they can prepare for your family. Choose the time that works for you. Your spouse is warmly welcome to join.</p>
+          <p>Your answers are on their way to Catherine's team so they can prepare for your family. Choose the time that works for you. If you’re married, pick a time you can both join.</p>
           <iframe class="calframe" id="calframe" src="about:blank" loading="lazy" title="Choose your call time"></iframe>
+          <p class="cal-help">Calendar not loading, or no time that works? Email <a href="mailto:info@parentingadultchildrentoday.com?subject=Clarity%20Call">info@parentingadultchildrentoday.com</a> and we’ll set up your call.</p>
         </div>
 
         <!-- Said they can't invest anything right now: no calendar (the worker tags wh-book-only). -->
         <div class="done" id="received" hidden>
           <h2>Thank you for being straight with us, <span id="rc-name"></span>.</h2>
-          <p>The Clarity Call is for families ready to work directly with Catherine's team, so we won't take your time on a call about something you've told us isn't possible right now. Your result above is yours to keep.</p>
-          <p style="font-size:15px;color:#777">If your situation changes, the door is open: reply to any email from us and we'll set up your call.</p>
+          <p>The Clarity Call is for families ready to work directly with Catherine's team, so we won't take your time on a call about something you've told us isn't possible right now. Your result above is yours to keep, and here are two ways to keep going:</p>
+          <a class="qr-btn" id="dq-book" href="https://book.parentingadultstoday.com/"><span>Read Catherine’s book, Welcome Home<small>The safety-first method, step by step · $9 advance edition</small></span></a>
+          <a class="qr-btn alt" id="dq-thrive" href="https://parentingadultstoday.com/thrive"><span>Join Catherine’s free live training<small>90 minutes, live on Zoom · free</small></span></a>
+          <p style="font-size:15px;color:#555;margin-top:14px">If your situation changes, the door is open: reply to any email from us and we'll set up your call. <button type="button" class="linkbtn" id="dq-change">Picked the wrong answer? Change it</button></p>
         </div>
       </div>
     <div class="qr-sec">
@@ -518,7 +559,8 @@ document.head.appendChild(s);
     <div class="qr-sec">
       <div class="qr-sechead">What backfires in <span class="qr-pn"></span></div>
       <ul id="qr-backs"></ul>
-      <p class="qr-first"><b>The first instruction: don't reach out yet.</b> Every message, even a loving one, is a withdrawal from an account that is already overdrawn. What to do instead starts in Catherine’s video above, and gets specific to your family on a Clarity Call.</p>
+      <p class="qr-first" id="qr-first"><b>The first instruction: go gently.</b> What to do instead starts in Catherine’s video above, and gets specific to your family on a Clarity Call.</p>
+      <p class="qr-care" id="qr-care" hidden><b>A note from Catherine’s team:</b> when drinking, addiction, mental illness or harm is part of a family’s story, a licensed counselor is often the right first support, alongside or before any program. On a Clarity Call we’ll be honest about whether PACT fits your situation. If anyone is in danger or crisis, call or text 988 (Suicide &amp; Crisis Lifeline, US) or call 911.</p>
     </div>
     <div class="qr-sec">
       <div class="qr-sechead">Your silence: <span id="qr-silname"></span></div>
@@ -528,6 +570,7 @@ document.head.appendChild(s);
     </div>
     <div class="qr-sec">
       <div class="qr-sechead">Why none of it worked</div>
+      <p id="qr-tried" hidden></p>
       <p id="qr-mech">Every relationship runs on an account of safety. Every contact is a deposit or a withdrawal, and estrangement is what happens when the account goes overdrawn. Most of what loving parents try — the letters, the space, the therapy — treats a safety problem like a communication problem. That is why the perfect letter you keep trying to write does not exist: words are withdrawals until the account can bear them. <b>None of that was your fault.</b> What rebuilding the account looks like for a family in <span class="qr-pn"></span> is what the Clarity Call is for: a conversation with a PACT advisor about your pattern and your silence, and you leave with a first step you can actually take.</p>
       <a class="qr-btn expert" id="qr-call-cta" href="#callbox"><span>Speak with an expert about my situation<small>Free 30-minute Clarity Call on Zoom · spouses welcome</small></span></a>
     </div>
@@ -615,14 +658,37 @@ document.head.appendChild(s);
     <div class="faq">
       <details><summary>What happens on the call?</summary><div class="a">About 30 minutes on Zoom with a member of Catherine’s team. You’ll talk through where things stand with your family, what you’ve already tried, and whether PACT’s support is a fit for your situation. Nothing to prepare, and no pressure either way.</div></details>
       <details><summary>Does the quiz diagnose my family or guarantee reconnection?</summary><div class="a">No. It is an educational starting point built from your answers — a way to name the pattern and the kind of silence you are facing. Every family is different, and no program can promise a particular outcome with your child.</div></details>
-      <details><summary>What if I'm not ready to book?</summary><div class="a">That’s fine. Watch the member stories, read how the method works, and come back when you’re ready. Your result stays saved on this device, and nobody will contact you about it unless you book.</div></details>
+      <details><summary>What if I'm not ready to book?</summary><div class="a">That’s fine. Watch the member stories, read how the method works, or start with Catherine’s free live training (below). Your result stays saved on this device. We may follow up by email, or by text if you agreed to it, and you can opt out at any time.</div></details>
+      <details><summary>Should my spouse join the call?</summary><div class="a">If you’re married, yes, please plan to join together. Your advisor will want to hear from you both, and the first steps work best when you agree on them. If that isn’t possible, book anyway and tell your advisor.</div></details>
+      <details><summary>Is my information private?</summary><div class="a">Yes. Your answers go only to Catherine’s team, to prepare for your call. Read our <a href="https://parentingadultstoday.com/privacy" target="_blank" rel="noopener">privacy policy</a>.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= NOT READY FOR A CALL ======================= -->
+<style>
+  .nr-box{max-width:780px;margin:0 auto;background:#fff;border:2px solid var(--line);border-left:6px solid var(--yellow-btn);border-radius:8px;padding:24px 24px 20px;text-align:center}
+  .nr-box h2{font-family:var(--slab);font-weight:700;color:var(--black);font-size:clamp(21px,3.2vw,27px);line-height:1.3;margin:0 0 10px}
+  .nr-box p{font-size:17px;margin:0 auto 16px;max-width:620px}
+  .nr-btn{display:inline-block;background:#fff;color:var(--black);border:2px solid var(--black);border-radius:8px;padding:13px 22px;font-weight:700;font-size:17px;text-decoration:none}
+  .nr-btn:hover,.nr-btn:focus-visible{background:var(--yellow)}
+  .nr-small{font-size:14px!important;color:#666;margin:10px 0 0!important}
+  footer a{color:#ddd}
+</style>
+<section id="qr-notready" style="background:var(--grey);padding-top:0">
+  <div class="wrap">
+    <div class="nr-box">
+      <h2>Not ready to talk to someone yet?</h2>
+      <p id="nr-text">Start with Catherine’s free live training for parents of adult children: how to release the guilt and rebuild trust, without fixing, controlling or walking on eggshells.</p>
+      <a class="nr-btn" id="nr-link" href="https://parentingadultstoday.com/thrive">Save my free seat →</a>
+      <p class="nr-small">Free · 90 minutes, live on Zoom · spouses welcome</p>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <p style="margin-bottom:8px">© 2026 Parenting Adult Children Today · All rights reserved · Privacy · Terms · Refunds · info@parentingadultchildrentoday.com</p>
+    <p style="margin-bottom:8px">© 2026 Parenting Adult Children Today · All rights reserved · <a href="https://parentingadultstoday.com/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://parentingadultstoday.com/terms" target="_blank" rel="noopener">Terms</a> · <a href="mailto:info@parentingadultchildrentoday.com">info@parentingadultchildrentoday.com</a></p>
     <p style="margin:0;max-width:760px;margin-inline:auto">Results vary. Reconciliation depends on many factors including the participation of others; no outcome is promised or implied. This program provides educational content and is not therapy or a substitute for licensed mental-health care.</p>
   </div>
 </footer>
@@ -656,14 +722,31 @@ document.head.appendChild(s);
     return { relationship, duration:a.duration, grandchildren, tried:(a.tried || []).map(t => TRIED[t] || t),
       severity: ({ silence:3, gatekeeper:3, cold:2, tense:1 })[relationship] + durPts + (grandchildren === 'blocked' ? 3 : 0) };
   }
-  // "We can't invest anything right now" is remembered on this device for 30 days, so a reload can't re-open the calendar.
+  // "We can't invest anything right now" is remembered for 30 days for that person (their email), not the whole device,
+  // so a reload can't re-open the calendar but someone else on the same computer still can. They can change the answer.
   const DQ_KEY = 'wh_call_dq';
-  function dq(){ try { const t = Number(localStorage.getItem(DQ_KEY)); return !!t && Date.now() - t < 30 * 864e5; } catch(e){ return false; } }
+  function dq(){
+    try {
+      const v = JSON.parse(localStorage.getItem(DQ_KEY) || 'null');
+      if (!v || typeof v !== 'object' || !(Date.now() - v.ts < 30 * 864e5)) return false;
+      return !!(quiz && quiz.email && v.email === String(quiz.email).trim().toLowerCase());
+    } catch(e){ return false; }
+  }
   function showReceived(name){
     $('cb-intro').hidden = true; $('appform').hidden = true; $('qr-hero').classList.add('boxopen');
     $('rc-name').textContent = name || (quiz && quiz.first) || 'friend';
     $('received').hidden = false;
   }
+
+  // "Picked the wrong answer?": back to the question, with the answer cleared.
+  function changeAnswer(){
+    try { localStorage.removeItem(DQ_KEY); } catch(e){}
+    $('received').hidden = true; $('appform').hidden = false;
+    document.querySelectorAll('input[name=money]').forEach(i => { i.checked = false; i.closest('.opt').classList.remove('sel'); });
+    const btn = $('subbtn'); btn.disabled = false; btn.innerHTML = btnHtml;
+    $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('dq-change').addEventListener('click', changeAnswer);
 
   function reveal(scroll){
     if (!revealed){ revealed = true; $('callbox').hidden = false; if (dq()) showReceived(); }
@@ -693,9 +776,12 @@ document.head.appendChild(s);
   });
 
   // click-for-sound player (same behaviour as the book VSL): first tap restarts with sound, later taps pause/play
+  // Keyboard: Enter or Space on the player works like a tap.
+  wrap.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); wrap.click(); } });
   wrap.addEventListener('click', function(){
     if (!unmuted){ unmuted = true; v.currentTime = 0; v.muted = false; v.volume = 1; sound.classList.add('off'); v.play().catch(function(){});
       $('qr-hero').classList.add('playing'); // phone: the small video grows to full width (CSS)
+      wrap.setAttribute('aria-label', 'Pause or play Catherine’s video');
       if (window.matchMedia('(max-width:699px)').matches) setTimeout(() => wrap.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
       return; }
     if (v.paused){ v.play(); paused.style.display = 'none'; } else { v.pause(); paused.style.display = 'flex'; }
@@ -722,8 +808,22 @@ document.head.appendChild(s);
   function val(name){ const el = document.querySelector(`input[name=${name}]:checked`); return el ? el.value : null; }
   function pts(name){ const el = document.querySelector(`input[name=${name}]:checked`); return el ? Number(el.dataset.pts || 0) : 0; }
 
+  const btnHtml = $('subbtn').innerHTML;
+  // POST /apply, one retry. true = saved (2xx).
+  async function postApp(payload){
+    for (let i = 0; i < 2; i++){
+      try{
+        const r = await fetch(API + '/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true });
+        if (r.ok) return true;
+        if (r.status >= 400 && r.status < 500) return false;
+      }catch(err){}
+    }
+    return false;
+  }
+  let sending = false;
   window.submitApp = async function(e){
     e.preventDefault();
+    if (sending) return false;
     const fail = msg => { $('err').textContent = msg; $('err').style.display = 'block'; return false; };
     if (!val('money')) return fail('Please choose an answer above.');
     const first = needContact ? $('fname').value.trim() : quiz.first;
@@ -741,22 +841,26 @@ document.head.appendChild(s);
       qualified: val('money') !== 'cant-invest',
     };
     if (known) payload.severity = known.severity;
+    sending = true;
     const btn = $('subbtn'); btn.disabled = true; btn.textContent = 'One moment…';
     // /apply records the answer, the tags and the App fields. Every qualified quiz applicant books on the quiz
     // calendar (CAL), so the worker's main/priority route is not used here.
-    if (window.LIVE){
-      try{ await fetch(API + '/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); }catch(err){}
-    }
+    const saved = window.LIVE ? await postApp(payload) : false;
+    sending = false;
     $('appform').hidden = true;
     if (!payload.qualified){ // no calendar, and no Lead/conversion events (they would teach the ad platforms to find more who can't invest)
-      try { localStorage.setItem(DQ_KEY, String(Date.now())); } catch(err){}
+      try { localStorage.setItem(DQ_KEY, JSON.stringify({ email: String(payload.email).trim().toLowerCase(), ts: Date.now() })); } catch(err){}
       showReceived(payload.first_name);
       setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
       return false;
     }
-    if (window.LIVE){
+    // Conversions count only an application the worker saved, once per person (a reload or a second submit adds nothing).
+    const appId = 'app:' + String(payload.email).trim().toLowerCase();
+    let fired = false; try { fired = localStorage.getItem('wh_app_fired') === appId; } catch(err){}
+    if (window.LIVE && saved && !fired){
       try{ fbq('track','SubmitApplication',{content_name:'Clarity Call Application'}); }catch(err){} // not 'Lead': on the quiz funnel Lead = the email gate only (the quiz ad campaign optimizes on it)
       try{ gtag('set','user_data',{email:payload.email,phone_number:payload.phone}); gtag('event','conversion',{'send_to':'AW-18385634480/KAjGCJfLwOAcELCJ-r5E'}); }catch(err){}
+      try { localStorage.setItem('wh_app_fired', appId); } catch(err){}
     }
     $('ap-name').textContent = payload.first_name;
     // booked.html (where the [Q] calendar sends them after booking) greets them by name and fires the Schedule pixel with this email's dedupe id.
@@ -764,6 +868,15 @@ document.head.appendChild(s);
     // Pass the applicant through so the GHL booking form arrives prefilled — they only pick a time and confirm.
     const who = { first_name: payload.first_name, email: payload.email }; if (payload.phone) who.phone = payload.phone;
     const cal = $('calframe');
+    if (!window.LIVE){
+      // Local preview / test copy: never load the real booking calendar (a click there books a real appointment).
+      const ph = document.createElement('div'); ph.className = 'cal-preview'; ph.id = 'calpreview';
+      ph.innerHTML = '<b>Preview:</b> the Relationship Clarity Call calendar loads here on the live site.';
+      cal.replaceWith(ph);
+      $('approved').hidden = false;
+      setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      return false;
+    }
     cal.src = CAL + '?' + new URLSearchParams(who).toString();
     // GHL's own embed script (iframe-resizer): grows the frame to the widget's full height on every step, so the
     // calendar, the time list and the Schedule Meeting button are all visible without scrolling inside the frame.
@@ -775,6 +888,6 @@ document.head.appendChild(s);
   };
 })();
 </script>
-<script>try{navigator.sendBeacon('https://pact-funnel-api.alex-f42.workers.dev/pv','quiz-call')}catch(e){}</script>
+<script>try{if(window.LIVE)navigator.sendBeacon('https://pact-funnel-api.alex-f42.workers.dev/pv','quiz-call')}catch(e){}</script>
 </body>
 </html>
