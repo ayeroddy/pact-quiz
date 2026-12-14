@@ -566,7 +566,7 @@ $('g-email').addEventListener('blur', checkEmail);
 $('g-email').addEventListener('input', ()=>{ if (!$('g-suggest').hidden) checkEmail(); });
 
 function carry(){
-  // Non-PII context only: campaign params and the click id ride through to the result page and checkout.
+  // Non-PII context only: campaign params and the click id ride through to the result page.
   const out = new URLSearchParams();
   for (const [k,v] of QS) if (/^utm_/i.test(k) || k === 'fbclid' || k === 'src') out.set(k, v);
   return out;
@@ -641,11 +641,9 @@ async function submitGate(e){
     try{ localStorage.setItem('wh_quiz', JSON.stringify(result)); }catch(err){}
   }
   try{ sessionStorage.removeItem(PROGRESS_KEY); }catch(err){}
-  // One page per pattern; score, silence and name come from storage, never the URL.
-  // On quiz.parentingadultstoday.com (its own Pages site, Nov 30 2026) the call pages are the only result pages, so they are the default there.
-  // Elsewhere ?to=call previews them; without it the book domain's silence-<slug>.html pages are used.
+  // One result page per pattern (call-<slug>.html); score, silence and name come from storage, never the URL.
   const p = carry(); p.set('r', r);
-  location.href = (QS.get('to') === 'call' || /^quiz\./.test(location.hostname) || !window.LIVE ? 'call-' : 'silence-') + res.pattern.slug + '.html?' + p.toString();
+  location.href = 'call-' + res.pattern.slug + '.html?' + p.toString();
   return false;
 }
 $('g-form').addEventListener('submit', submitGate);

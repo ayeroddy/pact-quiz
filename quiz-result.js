@@ -1,4 +1,4 @@
-/* silence-<pattern>.html and call-<pattern>.html — render the "What Kind of Silence Is This?" result block.
+/* call-<pattern>.html — renders the "What Kind of Silence Is This?" result block.
    The page itself fixes the pattern (window.QUIZ_PATTERN). Score, silence and first name come from
    localStorage.wh_quiz (written by quiz.html on the same device) or, on the live domain,
    GET /quiz-result?r=<opaque id> — never the URL.
@@ -107,8 +107,6 @@
 
   const BAND_LABEL = { overdrawn: 'Overdrawn', 'running-low': 'Running Low', rebuilding: 'Rebuilding', steady: 'Steady' };
   const PAGE_PATTERN = PATTERNS[window.QUIZ_PATTERN] ? window.QUIZ_PATTERN : null;
-  // call-<slug>.html (v2: video + Clarity Call, no book) sets window.QUIZ_PAGE = 'call'.
-  const CALL = window.QUIZ_PAGE === 'call';
 
   function carry() {
     const out = new URLSearchParams();
@@ -162,9 +160,6 @@
   }
 
   function render(d) {
-    const extra = carry();
-    if (extra) document.querySelectorAll('a[href^="checkout.html"]').forEach(a => { a.href += (a.href.includes('?') ? '&' : '?') + extra; });
-
     const who = d && WHO[d.who] ? d.who : null;
     const first = d && d.first ? String(d.first).trim() : '';
     const dataPat = patName(d);
@@ -190,9 +185,9 @@
       document.querySelector('.qr-note').textContent = 'We couldn’t load your Safety Account score on this device. Your pattern is below, and your full result is in the email we sent you. Or retake the quiz in about two minutes.';
       const retake = el('qr-retake'); if (retake) retake.hidden = false;
     }
-    // The call page names the silence in the video heading right under this line, so the line stays short there.
+    // The silence is named in the video step right under this line, so the line stays short.
     const lead = d && d.confidence === 'unsure' ? (first ? first + ', your' : 'Your') + ' closest match is ' : (first ? first + ', your' : 'Your') + ' family is in ';
-    const line = lead + pName.replace(/^The /, 'the ') + ' pattern' + (S && !CALL ? ', with ' + S.name + '.' : '.');
+    const line = lead + pName.replace(/^The /, 'the ') + ' pattern' + '.';
     text('qr-line', line);
     const why = whyLine(d, pName, who);
     if (el('qr-why')) { el('qr-why').textContent = why; el('qr-why').hidden = !why; }
@@ -204,9 +199,9 @@
     if (S) {
       text('qr-silname', S.name.replace(/^a /, ''));
       text('qr-silwhat', pron(S.what, who));
-      text('qr-silask', CALL ? pron(S.ask, who).replace('the slowest ground in the book', 'the slowest ground of the three') : pron(S.ask, who));
+      text('qr-silask', pron(S.ask, who).replace('the slowest ground in the book', 'the slowest ground of the three'));
       text('qr-siltime', pron(S.time, who));
-    } else if (strained && CALL) {
+    } else if (strained) {
       // Still talking: no silence to name. Say where things stand instead.
       const sec = el('qr-silname').closest('.qr-sec');
       sec.querySelector('.qr-sechead').textContent = 'Where things stand: you still talk';
@@ -242,37 +237,11 @@
     if (el('dq-book')) el('dq-book').href = withSrc(BOOK, 'quiz-dq');
     if (el('dq-thrive')) el('dq-thrive').href = withSrc(THRIVE, 'quiz-dq');
 
-    // Book pages: still-talking parents get the training recommendation. Call pages: everyone is offered the call.
-    if (!CALL && strained) strainedMode(d, who, S);
     el('qr').hidden = false;
     // The call page picks its video (pattern + silence + hook) and prefills its application from this.
     document.dispatchEvent(new CustomEvent('quiz-result', { detail: { data: d, pattern: pName, silence: S ? S.name : null } }));
   }
 
-  // Book pages only (silence-<slug>.html on the book domain): still talking, but tense: the live training fits
-  // them, not the book. Same diagnosis on top; the recommendation and the button change, the book page is hidden.
-  function strainedMode(d, who, S) {
-    const thrive = withSrc(THRIVE, 'quiz-strained');
-    const silName = S ? S.name : 'a silence that has not hardened';
-    const rec = document.createElement('p');
-    rec.className = 'qr-rec';
-    rec.innerHTML = pron('You still talk to {them}, and that changes the first step. Your silence is <b>' + silName + '</b>, which means the door is open. The fastest help is <b>Catherine’s free live training</b>: how to step out of the manager’s chair before a strained silence hardens into a closed one. Save your seat below.', who);
-    let cta = el('qr-cta');
-    if (!cta) { cta = document.createElement('a'); cta.className = 'qr-btn'; cta.id = 'qr-cta'; el('qr-what').after(cta); }
-    cta.before(rec);
-    cta.href = thrive;
-    cta.innerHTML = '<span>Save my seat at Catherine’s free live training<small>Free · live on Zoom · spouses welcome</small></span>';
-    const under = document.querySelector('.qr-under'); if (under) under.textContent = 'No camera, no talking, and no one is told you came.';
-    const mech = el('qr-mech');
-    if (mech) mech.innerHTML = 'Every relationship runs on an account of safety. Every contact is a deposit or a withdrawal. While you still talk, every conversation is a chance to make a deposit instead of a withdrawal, and most loving parents do not know which one they are making. <b>That is what the live training teaches.</b> Save your seat above.';
-    document.querySelectorAll('body > *').forEach(e => {
-      const tag = e.tagName.toLowerCase();
-      if (tag === 'script' || tag === 'style' || tag === 'footer' || e.id === 'qr') return;
-      if (e.classList.contains('helpbar') || e.classList.contains('logobar')) return;
-      e.hidden = true; e.style.display = 'none';
-    });
-    document.title = 'Your Result — Catherine’s Free Live Training';
-  }
 
   // A lead the quiz could not save (network, worker down): send it again from here, and count the Lead only once it is saved.
   async function retryLead(d) {
