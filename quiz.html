@@ -652,5 +652,7 @@ loadProgress();
 render(false);
 </script>
 <script>try{if(window.LIVE)navigator.sendBeacon('https://pact-funnel-api.alex-f42.workers.dev/pv','quiz')}catch(e){}</script>
+<script>/* Preview copies (any domain but the live one): say so at the top, since nothing here is sent or booked. */
+if(!window.LIVE){var pb=document.createElement('div');pb.setAttribute('role','note');pb.style.cssText='background:#0d0d0d;color:#fff;font:600 15px/1.45 Verdana,Arial,sans-serif;text-align:center;padding:9px 14px';pb.textContent='Preview copy for review: nothing you type is sent anywhere, and no call can be booked. Videos may not play in the preview.';document.body.prepend(pb);}</script>
 </body>
 </html>

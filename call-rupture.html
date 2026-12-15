@@ -871,7 +871,7 @@ document.head.appendChild(s);
     if (!window.LIVE){
       // Local preview / test copy: never load the real booking calendar (a click there books a real appointment).
       const ph = document.createElement('div'); ph.className = 'cal-preview'; ph.id = 'calpreview';
-      ph.innerHTML = '<b>Preview:</b> the Relationship Clarity Call calendar loads here on the live site.';
+      ph.innerHTML = '<b>Preview:</b> the Relationship Clarity Call calendar loads here on the live site.<br><br><a href="booked.html">See the page parents land on after they book →</a>';
       cal.replaceWith(ph);
       $('approved').hidden = false;
       setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
@@ -889,5 +889,7 @@ document.head.appendChild(s);
 })();
 </script>
 <script>try{if(window.LIVE)navigator.sendBeacon('https://pact-funnel-api.alex-f42.workers.dev/pv','quiz-call')}catch(e){}</script>
+<script>/* Preview copies (any domain but the live one): say so at the top, since nothing here is sent or booked. */
+if(!window.LIVE){var pb=document.createElement('div');pb.setAttribute('role','note');pb.style.cssText='background:#0d0d0d;color:#fff;font:600 15px/1.45 Verdana,Arial,sans-serif;text-align:center;padding:9px 14px';pb.textContent='Preview copy for review: nothing you type is sent anywhere, and no call can be booked. Videos may not play in the preview.';document.body.prepend(pb);}</script>
 </body>
 </html>
