@@ -118,7 +118,7 @@
   .err{color:var(--red);font-size:17px;font-weight:600;margin-top:10px}
   footer{background:var(--blue);color:#fff;text-align:center;font-size:15px;line-height:1.6;padding:28px 20px 40px;margin-top:40px}
   footer a{color:#fff}
-  footer .fine{font-size:13.5px;color:#e6f0fa;max-width:720px;margin:10px auto 0}
+  footer .fine{font-size:13.5px;color:#fff;max-width:720px;margin:10px auto 0}
 
   @media(max-width:560px){
     /* phone: bigger type, less air — side gutters in, vertical padding out; Q1 sits on the first screen */
@@ -514,6 +514,8 @@ const TEASE = {
 let scored = null;
 function showCalc(){
   scored = QuizScore.score(pathAnswers());
+  // Quiz completed (every answer in, before the email form): counted once per visit.
+  try{ if (window.LIVE && !sessionStorage.getItem('wh_qc')){ fbq('trackCustom','QuizComplete',{ track:scored.track, pattern:scored.pattern.name }); navigator.sendBeacon(API+'/pv','quiz-complete'); sessionStorage.setItem('wh_qc','1'); } }catch(e){}
   const ticks = ['Matching your pattern', scored.track === 'strained' ? 'Reading the tension' : 'Reading your silence', 'Checking your Safety Account'];
   $('ticks').innerHTML = ticks.map(t=>`<li>${t}</li>`).join('');
   $('quiz').hidden = true; $('calc').hidden = false; window.scrollTo({top:0});

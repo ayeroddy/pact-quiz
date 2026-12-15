@@ -13,6 +13,8 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const ORIGIN = 'https://quiz.parentingadultstoday.com';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.css': 'text/css' };
 
+// Any short MP4 makes the video paths testable (e.g. one of the public member videos). Without it those checks are skipped.
+const SAMPLE = process.env.SAMPLE_MP4 && fs.existsSync(process.env.SAMPLE_MP4) ? fs.readFileSync(process.env.SAMPLE_MP4) : null;
 const results = [];
 function check(name, cond, detail) { results.push({ name, ok: !!cond, detail: cond ? '' : (detail || '') }); }
 
@@ -25,7 +27,7 @@ async function newContext(browser, opts = {}) {
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 900 } }, opts.device || {}));
   const log = { fbq: [], gtag: [], api: [], external: [], unexpected: [] };
   ctx.log = log;
-  ctx.mock = Object.assign({ lead: 200, apply: 200, result: 404, appt: null }, opts.mock || {});
+  ctx.mock = Object.assign({ lead: 200, apply: 200, result: 404, appt: null, video: false }, opts.mock || {});
   await ctx.exposeBinding('__rec', (_src, kind, data) => { log[kind].push(data); });
   await ctx.route('**/*', async (route) => {
     const req = route.request(); const url = new URL(req.url());
@@ -48,11 +50,12 @@ async function newContext(browser, opts = {}) {
       if (url.pathname === '/quiz-result') return route.fulfill({ status: m.result, contentType: 'application/json', body: '{}' });
       if (url.pathname === '/quiz-appt') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(m.appt || {}) });
       if (url.pathname === '/pv') return route.fulfill({ status: 204, body: '' });
-      if (url.pathname.startsWith('/watch/')) return route.fulfill({ status: 404, body: '' }); // video unavailable → error-state path
+      if (url.pathname.startsWith('/watch/')) return m.video && SAMPLE ? route.fulfill({ status: 200, contentType: 'video/mp4', body: SAMPLE }) : route.fulfill({ status: 404, body: '' }); // 404 = video unavailable → fallback path
       log.unexpected.push(req.url());
       return route.fulfill({ status: 404, body: '' });
     }
     if (url.host === 'api.leadconnectorhq.com') return route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body><h1>MOCK CALENDAR</h1></body></html>' });
+    if (url.host.endsWith('filesafe.space') && url.pathname.endsWith('.mp4') && ctx.mock.video && SAMPLE) return route.fulfill({ status: 200, contentType: 'video/mp4', body: SAMPLE });
     if (/fonts\.(googleapis|gstatic)\.com|leadconnectorhq\.com|filesafe\.space/.test(url.host)) return route.abort();
     log.unexpected.push(req.url());
     return route.abort();
@@ -98,9 +101,23 @@ async function gate(page, first = 'Pat', email = 'pat@example.com') {
   await page.waitForSelector('#qr:not([hidden])');
 }
 const fbqEvents = (log, name) => log.fbq.filter(a => a[0] === 'track' && a[1] === name);
+const fbqCustom = (log, name) => log.fbq.filter(a => a[0] === 'trackCustom' && a[1] === name);
+const beacons = (log, name) => log.api.filter(a => a.path === '/pv' && a.body === name);
+// The reader's way in: the video is unavailable in these mocks, so reaching the end of the report shows the button.
+async function unlockByReading(page) {
+  await page.locator('#report-end').scrollIntoViewIfNeeded();
+  await page.waitForSelector('#read-done:not([hidden])', { timeout: 5000 });
+  await page.click('#read-done');
+  await page.waitForSelector('#cta-top:not([hidden])');
+}
+const hiddenSales = async (page) => ({
+  ctaTop: await page.locator('#cta-top').isVisible(), after: await page.locator('#after').isVisible(),
+  books: await page.locator('.js-book:visible, #cb-start:visible').count(), stories: await page.locator('.vt:visible, .rev:visible').count(),
+  money: await page.locator('#appform').isVisible(), pin: await page.locator('#pin').isVisible(),
+});
 
 (async () => {
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  const browser = await chromium.launch({ channel: 'msedge', headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
   const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2,
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' };
 
@@ -132,7 +149,17 @@ const fbqEvents = (log, name) => log.fbq.filter(a => a[0] === 'track' && a[1] ==
     check(`[${k}] Meta Lead fired once with eventID = r`, lead.length === 1 && lead[0][3] && lead[0][3].eventID === pl.r, JSON.stringify(lead));
     check(`[${k}] QuizStart fired once`, ctx.log.fbq.filter(a => a[0] === 'trackCustom' && a[1] === 'QuizStart').length === 1);
     check(`[${k}] result video requested for the pattern`, ctx.log.api.some(a => a.path.startsWith('/watch/quiz/') && a.path.includes({ fade: 'FADE', rupture: 'RUP', rewrite: 'REW', household: 'NH', shielded: 'SD', standoff: 'SO' }[k] + '-PROT-')), JSON.stringify(ctx.log.api.map(a => a.path)));
-    check(`[${k}] video unavailable → call box still offered`, await page.locator('#callbox').isVisible());
+    const hs = await hiddenSales(page);
+    check(`[${k}] before the reveal: no booking buttons, call box, money question, stories or pinned button`, !hs.ctaTop && !hs.after && hs.books === 0 && hs.stories === 0 && !hs.money && !hs.pin, JSON.stringify(hs));
+    check(`[${k}] video unavailable → message pointing to the written report`, await page.locator('#vsl-err').isVisible());
+    const repTop = await page.evaluate(() => { document.getElementById('report-end').scrollIntoView(); return document.getElementById('report-card').getBoundingClientRect().top; });
+    await unlockByReading(page);
+    const repTop2 = await page.evaluate(() => document.getElementById('report-card').getBoundingClientRect().top);
+    check(`[${k}] reveal while reading: the report does not move on screen`, Math.abs(repTop2 - repTop) < 2, repTop + ' → ' + repTop2);
+    check(`[${k}] after the reveal: call box under the video, stories, method and FAQ shown`, (await page.locator('#cb-start').isVisible()) && (await page.locator('#after').isVisible()) && (await page.locator('.vt').count()) === 6);
+    const rv = fbqCustom(ctx.log, 'BookingReveal');
+    check(`[${k}] BookingReveal once (via fallback) + reveal beacon`, rv.length === 1 && rv[0][2].via === 'fallback' && beacons(ctx.log, 'quiz-reveal').length === 1, JSON.stringify(rv));
+    check(`[${k}] QuizComplete once`, fbqCustom(ctx.log, 'QuizComplete').length === 1);
     check(`[${k}] no unexpected external requests`, ctx.log.unexpected.length === 0, ctx.log.unexpected.join(', '));
     if (k === 'rupture') await page.screenshot({ path: path.join(SHOTS, 'desktop-result-rupture.png'), fullPage: false });
     await ctx.close();
@@ -292,8 +319,10 @@ const fbqEvents = (log, name) => log.fbq.filter(a => a[0] === 'track' && a[1] ==
     await page.goto(ORIGIN + '/');
     await answer(page, Object.assign({}, BASE_E, { 'part of your situation': ['spouse and I'] }));
     await gate(page);
+    await unlockByReading(page);
     check('[call] spouse-split shows the couple story next to the call', await page.locator('[data-proof=c]').isVisible() && !(await page.locator('[data-proof=b]').isVisible()));
-    await page.click('#qv-cta');
+    await page.click('#cb-start');
+    check('[call] BookingClick recorded once', fbqCustom(ctx.log, 'BookingClick').length === 1);
     check('[call] book tap opens the money question', await page.locator('#appform').isVisible());
     check('[call] name/email not asked again on the quiz device', !(await page.locator('#app-contact').isVisible()));
     await page.click('#subbtn');
@@ -316,7 +345,8 @@ const fbqEvents = (log, name) => log.fbq.filter(a => a[0] === 'track' && a[1] ==
     const ctx = await newContext(browser, { mock: { apply: 500 } }); const page = await ctx.newPage();
     await page.goto(ORIGIN + '/');
     await answer(page, BASE_E); await gate(page);
-    await page.click('#qv-cta');
+    await unlockByReading(page);
+    await page.click('#cb-start');
     await page.locator('#appform .opt', { hasText: 'plan for it' }).click();
     await page.click('#subbtn');
     await page.waitForSelector('#approved:not([hidden])');
@@ -328,7 +358,8 @@ const fbqEvents = (log, name) => log.fbq.filter(a => a[0] === 'track' && a[1] ==
     const ctx = await newContext(browser, { device: PHONE }); const page = await ctx.newPage();
     await page.goto(ORIGIN + '/');
     await answer(page, BASE_E); await gate(page);
-    await page.click('#qv-cta');
+    await unlockByReading(page);
+    await page.click('#cb-start');
     await page.locator('#appform .opt', { hasText: 'invest anything' }).click();
     await page.click('#subbtn');
     await page.waitForSelector('#received:not([hidden])');
@@ -336,16 +367,85 @@ const fbqEvents = (log, name) => log.fbq.filter(a => a[0] === 'track' && a[1] ==
     check('[dq] can’t invest → book ($9) and free training offered', book.startsWith('https://book.parentingadultstoday.com/') && book.includes('src=quiz-dq') && (await page.locator('#dq-thrive').isVisible()), book);
     check('[dq] no conversion events', fbqEvents(ctx.log, 'SubmitApplication').length === 0 && ctx.log.gtag.filter(a => a[1] === 'conversion').length === 0);
     await page.screenshot({ path: path.join(SHOTS, 'phone-dq.png'), fullPage: false });
+    check('[dq] ApplicationDisqualified recorded', fbqCustom(ctx.log, 'ApplicationDisqualified').length === 1);
     await page.reload(); await page.waitForSelector('#qr:not([hidden])');
-    await page.click('#qv-cta');
+    check('[returning] already unlocked for this result: call shown straight away, no second reveal event', (await page.locator('#cb-start').isVisible()) && fbqCustom(ctx.log, 'BookingReveal').length === 1);
+    await page.click('#cb-start');
     check('[dq] same person after reload: still no calendar', await page.locator('#received').isVisible());
     await page.click('#dq-change');
     check('[dq] "Picked the wrong answer?" reopens the question', (await page.locator('#appform').isVisible()) && !(await page.locator('#received').isVisible()));
     // another person on the same device is not locked out
     await page.evaluate(() => { const q = JSON.parse(localStorage.getItem('wh_quiz')); q.email = 'other@example.com'; localStorage.setItem('wh_quiz', JSON.stringify(q)); localStorage.setItem('wh_call_dq', JSON.stringify({ email: 'pat@example.com', ts: Date.now() })); });
     await page.reload(); await page.waitForSelector('#qr:not([hidden])');
-    await page.click('#qv-cta');
+    await page.click('#cb-start');
     check('[dq] someone else on the same device still gets the question', await page.locator('#appform').isVisible());
+    await ctx.close();
+  }
+
+  // 6b. Watching: only active, audible, advancing playback counts; pauses and seeking add nothing; 60 s reveals the call
+  if (!SAMPLE) check('[video] SAMPLE_MP4 not set: watching checks skipped', false, 'set SAMPLE_MP4 to any MP4 of 40+ seconds');
+  else {
+    const ctx = await newContext(browser, { mock: { video: true } }); const page = await ctx.newPage();
+    const errs = []; page.on('pageerror', e => errs.push(e.message));
+    await page.goto(ORIGIN + '/');
+    await answer(page, BASE_E); await gate(page);
+    await page.waitForTimeout(5000);
+    const pre = await page.evaluate(() => { const v = document.getElementById('qvvideo'); return { muted: v.muted, playing: !v.paused, t: v.currentTime }; });
+    check('[video] muted autoplay runs but counts for nothing', pre.muted && pre.playing && pre.t > 2 && !(await page.locator('#cta-top').isVisible()) && fbqCustom(ctx.log, 'VideoWatch').length === 0, JSON.stringify(pre));
+    await page.locator('#qvwrap').scrollIntoViewIfNeeded();
+    await page.click('#qvwrap');
+    await page.waitForTimeout(300);
+    check('[video] tap: restarts from the top with sound, VideoUnmute + beacon once', (await page.evaluate(() => { const v = document.getElementById('qvvideo'); return !v.muted && v.currentTime < 2; })) && fbqCustom(ctx.log, 'VideoUnmute').length === 1 && beacons(ctx.log, 'quiz-unmute').length === 1);
+    await page.waitForFunction(() => true, null, { timeout: 100 });
+    const w10 = Date.now(); while (!fbqCustom(ctx.log, 'VideoWatch').some(a => a[2].seconds === 10) && Date.now() - w10 < 20000) await page.waitForTimeout(250);
+    check('[video] 10 s milestone after about 10 s of watching', fbqCustom(ctx.log, 'VideoWatch').some(a => a[2].seconds === 10), (Date.now() - w10) + ' ms');
+    await page.waitForTimeout(5000); // ~15 s watched
+    await page.click('#qv-toggle'); // pause
+    await page.waitForTimeout(15000);
+    check('[video] while paused nothing is counted (no 30 s milestone, still hidden)', !fbqCustom(ctx.log, 'VideoWatch').some(a => a[2].seconds === 30) && !(await page.locator('#cta-top').isVisible()));
+    await page.click('#qv-toggle'); // resume
+    const r0 = Date.now(); while (!fbqCustom(ctx.log, 'VideoWatch').some(a => a[2].seconds === 30) && Date.now() - r0 < 30000) await page.waitForTimeout(250);
+    const took = (Date.now() - r0) / 1000;
+    check('[video] after resuming, the 30 s milestone needs ~15 more seconds', took >= 12 && took <= 20, took + ' s');
+    await page.evaluate(() => { const v = document.getElementById('qvvideo'); v.currentTime = v.duration - 2; });
+    await page.waitForTimeout(4000);
+    check('[video] seeking to the end does not reveal the call', !(await page.locator('#cta-top').isVisible()) && !fbqCustom(ctx.log, 'VideoWatch').some(a => a[2].seconds === 60));
+    const y0 = await page.evaluate(() => window.scrollY);
+    await page.click('#qv-restart');
+    const s0 = Date.now(); while (!(await page.locator('#cta-top').isVisible()) && Date.now() - s0 < 45000) await page.waitForTimeout(250);
+    const t2 = (Date.now() - s0) / 1000;
+    check('[video] reveal after 60 s of real watching in total', (await page.locator('#cta-top').isVisible()) && t2 >= 22, t2 + ' s after restart');
+    check('[video] the reveal does not move the page or stop the video', (await page.evaluate(() => window.scrollY)) === y0 && (await page.evaluate(() => !document.getElementById('qvvideo').paused)));
+    const rv = fbqCustom(ctx.log, 'BookingReveal');
+    check('[video] BookingReveal once via video; 60 s and reveal beacons once', rv.length === 1 && rv[0][2].via === 'video' && beacons(ctx.log, 'quiz-watch60').length === 1 && beacons(ctx.log, 'quiz-reveal').length === 1, JSON.stringify(rv));
+    check('[video] no page errors', errs.length === 0, errs.join(' | '));
+    await page.screenshot({ path: path.join(SHOTS, 'desktop-revealed.png') });
+    await ctx.close();
+  }
+
+  // 6c. Member-story videos: one tap anywhere on the thumbnail plays; only one video plays at a time
+  if (SAMPLE) for (const dev of [{ name: 'desktop' }, { name: 'phone', device: PHONE }]) {
+    const ctx = await newContext(browser, { device: dev.device, mock: { video: true } }); const page = await ctx.newPage();
+    await page.goto(ORIGIN + '/');
+    await answer(page, BASE_E); await gate(page);
+    await page.evaluate(() => localStorage.setItem('wh_unlocked', JSON.parse(localStorage.getItem('wh_quiz')).r));
+    await page.reload(); await page.waitForSelector('#after:not([hidden])');
+    const vt = page.locator('.vt');
+    await vt.nth(0).scrollIntoViewIfNeeded();
+    const box = await vt.nth(0).boundingBox();
+    if (dev.device) await page.touchscreen.tap(box.x + box.width * 0.8, box.y + box.height * 0.8); else await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.8);
+    await page.waitForTimeout(1500);
+    const st1 = await vt.nth(0).locator('video').evaluate(v => ({ playing: !v.paused && v.currentTime > 0.3, muted: v.muted, controls: v.controls }));
+    check(`[stories ${dev.name}] a tap anywhere on the thumbnail plays it with sound and controls`, st1.playing && !st1.muted && st1.controls, JSON.stringify(st1));
+    await vt.nth(1).locator('.vt-play').click();
+    await page.waitForTimeout(1200);
+    const both = await page.evaluate(() => Array.from(document.querySelectorAll('.vt video')).map(v => !v.paused));
+    check(`[stories ${dev.name}] starting another pauses the first (one at a time)`, both[0] === false && both[1] === true, JSON.stringify(both));
+    await page.locator('#qvwrap').scrollIntoViewIfNeeded(); await page.click('#qvwrap'); await page.waitForTimeout(800);
+    check(`[stories ${dev.name}] Catherine's video with sound pauses the member story`, (await page.evaluate(() => Array.from(document.querySelectorAll('.vt video')).every(v => v.paused))));
+    check(`[stories ${dev.name}] TestimonialPlay once per video`, fbqCustom(ctx.log, 'TestimonialPlay').length === 2);
+    const lbl = await vt.nth(2).locator('.vt-play').getAttribute('aria-label');
+    check(`[stories ${dev.name}] play buttons are labelled`, lbl === 'Play member story 3 of 6', lbl);
     await ctx.close();
   }
 
