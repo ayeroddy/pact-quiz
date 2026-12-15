@@ -4,7 +4,7 @@
    GET /quiz-result?r=<opaque id> — never the URL.
    Copy is condensed from Welcome Home ch. 3 (patterns) and ch. 4 (silences). Dec 2026 additions (the
    "why this fits" line, the first instruction by score and boundary, the still-talking section, the
-   safety note and the not-ready block) are drafts for Catherine's review. */
+   safety note and the not-ready block) are drafts for the team's review. */
 (function () {
   const API = 'https://pact-funnel-api.alex-f42.workers.dev';
   const LIVE = /parentingadultstoday\.com$/.test(location.hostname);
