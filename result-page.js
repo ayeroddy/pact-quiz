@@ -55,7 +55,10 @@
     $('qv-pat').textContent = e.detail.pattern.replace(/^The /, 'the ') + ' pattern';
     $('qv-sil').textContent = e.detail.silence ? ' with ' + e.detail.silence : '';
     v.src = QuizVideo.url(e.detail.pattern, d && d.silence, d && d.hook);
-    v.play && v.play().catch(function () {}); // muted preview; it counts for nothing
+    // Muted preview; it counts for nothing. Where the phone blocks autoplay (e.g. Low Power Mode), say "tap to play" instead.
+    const blocked = () => { if (!unmuted) document.querySelector('.qv-sub').textContent = 'Tap to play Catherine’s video with sound.'; };
+    const pp = v.play && v.play(); if (pp && pp.catch) pp.catch(blocked);
+    setTimeout(() => { if (v.paused && !unmuted) blocked(); }, 2500);
     // Already unlocked by this parent (same result id): show everything straight away.
     if (rid() && get('wh_unlocked') === rid()) unlock('returning');
     // Watching resumes where it left off after a reload (same result, same tab).
@@ -127,18 +130,22 @@
     if (en.target.id === 'report-end' && en.isIntersecting) { endSeen = true; checkReader(); }
   }), { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
   io.observe($('report-card')); io.observe($('report-end'));
-  setInterval(() => { if (!unlocked && reportInView && document.visibilityState === 'visible') { readSecs++; checkReader(); } }, 1000);
+  setInterval(() => { if (!unlocked && (reportInView || endSeen) && document.visibilityState === 'visible') { readSecs++; checkReader(); } }, 1000);
   function checkReader() {
     if (unlocked || !endSeen) return;
-    if (videoFailed || readSecs >= READ_SEC) $('read-done').hidden = false;
+    const b = $('read-done'); b.hidden = false;
+    const left = READ_SEC - readSecs;
+    if (videoFailed || left <= 0) { b.disabled = false; b.textContent = 'I’ve read my report. Show my next step'; }
+    else { b.disabled = true; b.textContent = 'Your next step is ready in ' + left + ' s'; }
   }
   $('read-done').addEventListener('click', () => unlock(videoFailed ? 'fallback' : 'reading'));
 
   /* ───── pinned call button on phones: after the reveal, while the video plays and the call box is off screen ───── */
-  let ctaVisible = false;
+  let ctaVisible = false, ctrlVisible = false;
   new IntersectionObserver(es => es.forEach(en => { ctaVisible = en.isIntersecting; }), { threshold: 0 }).observe($('cta-top'));
+  new IntersectionObserver(es => es.forEach(en => { ctrlVisible = en.isIntersecting; }), { threshold: 0, rootMargin: '0px 0px -110px 0px' }).observe(document.querySelector('.qv-ctrl'));
   function pin() {
-    const show = unlocked && window.innerWidth < 700 && !v.paused && unmuted && !ctaVisible && $('appform').hidden && $('approved').hidden && $('received').hidden;
+    const show = unlocked && window.innerWidth < 700 && !v.paused && unmuted && !ctaVisible && !ctrlVisible && $('appform').hidden && $('approved').hidden && $('received').hidden;
     $('pin').hidden = !show;
   }
 
@@ -172,31 +179,34 @@
     $('received').hidden = false;
   }
   const btnHtml = $('subbtn').innerHTML;
+  let changedFromDq = false;
   function changeAnswer() {
     try { localStorage.removeItem(DQ_KEY); } catch (e) {}
-    $('received').hidden = true; $('cb-intro').hidden = false; $('appform').hidden = false;
+    changedFromDq = true; // the worker gets told, and no conversion fires for it
+    $('received').hidden = true; $('cb-intro').hidden = true; $('appform').hidden = false;
     document.querySelectorAll('input[name=money]').forEach(i => { i.checked = false; i.closest('.opt').classList.remove('sel'); });
     const b = $('subbtn'); b.disabled = false; b.innerHTML = btnHtml;
-    $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('appform').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   $('dq-change').addEventListener('click', changeAnswer);
 
   function openSurvey(scroll, where) {
     if (!unlocked) unlock('click');
     track('click-' + where, 'BookingClick', { where: where, pattern: pagePattern });
+    known = fromQuiz(quiz);
+    // Name and email came from the quiz gate on this device: do not ask again. Another device has neither.
+    needContact = !(quiz && quiz.first && quiz.email);
+    $('app-contact').hidden = !needContact;
+    if (needContact && quiz && quiz.first && !$('fname').value) $('fname').value = quiz.first;
     if (dq()) { showReceived(); }
     else {
       // Book tapped and the money question is on screen: counted once per page load (the /quiz/kpi funnel).
       if (!tapped) { tapped = true; if (LIVE) { try { navigator.sendBeacon(API + '/pv', 'quiz-open'); } catch (err) {} } }
-      $('cb-startwrap').hidden = true; $('cb-more').hidden = true; $('appform').hidden = false;
-      known = fromQuiz(quiz);
-      // Name and email came from the quiz gate on this device: do not ask again. Another device has neither.
-      needContact = !(quiz && quiz.first && quiz.email);
-      $('app-contact').hidden = !needContact;
-      if (needContact && quiz && quiz.first && !$('fname').value) $('fname').value = quiz.first;
+      $('cb-intro').hidden = true; $('appform').hidden = false;
     }
     pin();
-    if (scroll) setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+    // Bring the question to the top of the screen (the tap below the video scrolls too: the intro above it just closed).
+    setTimeout(() => (dq() ? $('received') : $('appform')).scrollIntoView({ behavior: scroll ? 'smooth' : 'auto', block: 'start' }), 40);
   }
   $('cb-start').addEventListener('click', () => openSurvey(false, 'below-video'));
   document.querySelectorAll('.js-book').forEach(b => b.addEventListener('click', e => { e.preventDefault(); openSurvey(true, b.dataset.where || 'page'); }));
@@ -241,6 +251,7 @@
       qualified: val('money') !== 'cant-invest',
     };
     if (known) payload.severity = known.severity;
+    if (changedFromDq) payload.changed_from = 'cant-invest'; // first answered "can't invest", then changed it on the page
     sending = true;
     const btn = $('subbtn'); btn.disabled = true; btn.textContent = 'One moment…';
     // /apply records the answer, the tags and the App fields. Every qualified quiz applicant books on the quiz calendar.
@@ -252,12 +263,12 @@
       put(DQ_KEY, JSON.stringify({ email: String(payload.email).trim().toLowerCase(), ts: Date.now() }));
       if (saved) track('dq', 'ApplicationDisqualified', { pattern: pagePattern }, 'quiz-dq');
       showReceived(payload.first_name);
-      setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      setTimeout(() => $('received').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
       return;
     }
     // Conversions count only an application the worker saved, once per person (a reload or a second submit adds nothing).
     const appId = 'app:' + String(payload.email).trim().toLowerCase();
-    if (LIVE && saved && get('wh_app_fired') !== appId) {
+    if (LIVE && saved && !changedFromDq && get('wh_app_fired') !== appId) {
       try { fbq('track', 'SubmitApplication', { content_name: 'Clarity Call Application' }); } catch (err) {} // not 'Lead': on the quiz funnel Lead = the email gate only
       try { gtag('set', 'user_data', { email: payload.email, phone_number: payload.phone }); gtag('event', 'conversion', { 'send_to': 'AW-18385634480/KAjGCJfLwOAcELCJ-r5E' }); } catch (err) {}
       put('wh_app_fired', appId);
@@ -281,6 +292,6 @@
       new MutationObserver(() => { if (cal.style.height) cal.classList.add('sized'); }).observe(cal, { attributes: true, attributeFilter: ['style'] });
       if (!window.__ghlEmbed) { window.__ghlEmbed = true; const sc = document.createElement('script'); sc.src = 'https://link.msgsndr.com/js/form_embed.js'; document.body.appendChild(sc); }
     }
-    setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    setTimeout(() => $('approved').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   });
 })();

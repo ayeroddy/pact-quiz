@@ -32,6 +32,7 @@
   // Without the count question the deductions top out at 68 instead of 86: scale them back up so the
   // bands keep their meaning (an Overdrawn parent today scores what an Overdrawn parent scored before).
   const FULL_MAX = 86, NO_COUNT_MAX = 68;
+  const NO_CONTACT_CAP = 49; // top of Running Low
 
   // Silence signals
   const MESSAGE_SIL  = { 'read-no-reply': 'testing', 'read-late': 'protective', blocked: 'hardened', stopped: null };
@@ -64,7 +65,10 @@
     let total = (CONTACT_PTS[a.contact] || 0) + (DURATION_PTS[a.duration] || 0) + tried + (PORTRAIT_PTS[a.portrait] || 0);
     if (a.count != null && a.count !== '') total += COUNT_PTS[a.count] || 0;
     else total = Math.round(total * FULL_MAX / NO_COUNT_MAX);
-    return Math.max(5, Math.min(100, 100 - total));
+    let score = Math.max(5, Math.min(100, 100 - total));
+    // A child who has stopped talking, blocked the parent or said "don't contact me" never reads as Rebuilding or Steady.
+    if (a.contact === 'stopped' || boundary(a)) score = Math.min(score, NO_CONTACT_CAP);
+    return score;
   }
 
   // A named safety concern: the child named something in the family they need distance from (Q3),
@@ -121,9 +125,10 @@
     return 'protective';
   }
 
-  // An explicit boundary: blocked, told not to contact, or mail returned. The result never suggests getting around it.
+  // An explicit boundary: blocked, told not to contact, mail returned, or "I'm done. Don't contact me" heard.
+  // The result never suggests reaching out around it.
   function boundary(a) {
-    return a.contact === 'blocked' || a.messages === 'blocked';
+    return a.contact === 'blocked' || a.messages === 'blocked' || arr(a.heard).includes('rupture');
   }
 
   function score(a) {

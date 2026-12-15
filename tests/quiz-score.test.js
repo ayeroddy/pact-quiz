@@ -65,9 +65,17 @@ test('the worst answers land at 14, Overdrawn (same as before the rescale)', () 
 });
 
 test('rescaled score matches the old scale (count question removed)', () => {
-  // old: stopped 14 + 1-3y 12 + letter 6 + count 1-3 6 + two 4 = 42 → 58. New without count: (14+12+6+4)=36*86/68=45.5 → 46 → 54.
-  assert.strictEqual(Q.safetyScore(estranged({ count: '1-3' })), 58); // saved answers that still carry the count
-  assert.strictEqual(Q.safetyScore(estranged()), 54);
+  // "we talk rarely": thin 6 + 1-3y 12 + letter 6 + two 4 = 28. Old with count 1-3 (+6) → 66; new 28*86/68 = 35.4 → 65.
+  assert.strictEqual(Q.safetyScore(estranged({ contact: 'thin', count: '1-3' })), 66); // saved answers that still carry the count
+  assert.strictEqual(Q.safetyScore(estranged({ contact: 'thin' })), 65);
+});
+
+test('no contact never reads as Rebuilding or Steady: stopped, blocked or "don\'t contact me" cap at 49', () => {
+  const calm = { duration: '<6m', tried: ['nothing'], portrait: 'three' };
+  assert.strictEqual(Q.score(estranged(Object.assign({ contact: 'stopped' }, calm))).safety, 49);
+  assert.strictEqual(Q.score(estranged(Object.assign({ contact: 'blocked' }, calm))).band.key, 'running-low');
+  assert.strictEqual(Q.score(estranged(Object.assign({ contact: 'thin', heard: ['rupture'] }, calm))).safety, 49);
+  assert.ok(Q.score(estranged(Object.assign({ contact: 'thin' }, calm))).safety > 49); // still talking rarely: not capped
 });
 
 test('silence: leaks rule out hardened; blocked + nothing gets through is hardened', () => {
@@ -79,6 +87,7 @@ test('silence: leaks rule out hardened; blocked + nothing gets through is harden
 test('boundary flag: blocked by contact or by messages', () => {
   assert.strictEqual(Q.score(estranged({ contact: 'blocked' })).boundary, true);
   assert.strictEqual(Q.score(estranged({ messages: 'blocked' })).boundary, true);
+  assert.strictEqual(Q.score(estranged({ heard: ['rupture'] })).boundary, true); // "I'm done. Don't contact me."
   assert.strictEqual(Q.score(estranged()).boundary, false);
 });
 

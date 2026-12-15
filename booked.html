@@ -84,6 +84,7 @@ document.head.appendChild(s);
         <div class="bk-top"><span class="bk-n">2</span><div class="bk-t">Add this to your calendar.</div></div>
         <p>Do it now so it doesn’t slip. We text and email your Zoom link 15 minutes before the call.</p>
         <p class="bk-when" id="bk-when" hidden></p>
+        <p class="bk-fallback" id="bk-calhelp" hidden>Use the confirmation email we just sent you to add the call to your calendar.</p>
         <!-- Shown only when the page knows the call time (see the script at the bottom). -->
         <div class="bk-cal" id="bk-cal">
           <button type="button" class="btn2" id="bk-gcal">Add to Google Calendar</button>
@@ -213,9 +214,13 @@ document.head.appendChild(s);
       .then(function(j){
         if (j && j.start && showCal(j)){ fireSchedule(); try { localStorage.setItem('wh_appt', JSON.stringify({ email: email, start: j.start, end: j.end })); } catch(e){} return; }
         if (n < 2) setTimeout(function(){ askCal(n + 1); }, 4000); // the booking can take a few seconds to show up
-      }).catch(function(){});
+        else calHelp();
+      }).catch(function(){ if (n >= 2) calHelp(); else setTimeout(function(){ askCal(n + 1); }, 4000); });
   }
   if (!LIVE){ var pw = document.getElementById('bk-when'); pw.textContent = 'Preview: the confirmed day and time of the call appear here.'; pw.hidden = false; }
+  // No call time to offer buttons for: point to the confirmation email instead of an empty step.
+  function calHelp(){ if (!document.getElementById('bk-cal').classList.contains('on')) document.getElementById('bk-calhelp').hidden = false; }
+  if (!email && LIVE) calHelp();
   if (email){
     var kept = null; try { kept = JSON.parse(localStorage.getItem('wh_appt') || 'null'); } catch(e){}
     if (kept && kept.email === email) showCal(kept);

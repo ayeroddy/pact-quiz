@@ -146,13 +146,13 @@
   function firstInstruction(d, pName, who, bandKey) {
     const a = (d && d.a) || {};
     const concern = d && (d.concern || PATTERN_KEY[pName] === 'shielded');
-    const boundary = d && (d.boundary || a.contact === 'blocked' || a.messages === 'blocked');
+    const boundary = d && (d.boundary || a.contact === 'blocked' || a.messages === 'blocked' || arr(a.heard).includes('rupture'));
     if (d && d.track === 'strained' && !concern)
       return '<b>The first instruction: make every conversation cost less.</b> You still talk, so each one is a chance to make a deposit instead of a withdrawal. For now, keep calls shorter and warmer, and leave out the past, advice and “we never see you.” Catherine’s video above explains why.';
     if (concern)
       return pron('<b>The first instruction: honor the distance.</b> {They} named a reason for it, so don’t reach out to argue it, explain it or test it, and don’t send messages through relatives. Real, steady change on your side is what speaks in this pattern. Catherine’s video above explains where that starts.', who);
     if (boundary)
-      return pron('<b>The first instruction: honor the boundary.</b> {They} asked for no contact, so don’t reach out, and don’t send messages through relatives or friends. Respecting it is the first deposit you can make right now. What to do instead starts in Catherine’s video above, and gets specific to your family on a Clarity Call.', who);
+      return pron('<b>The first instruction: honor the boundary.</b> {They} {has} made it clear {they} {wants} no contact right now, so don’t reach out, and don’t send messages through relatives or friends. Respecting it is the first deposit you can make right now. What to do instead starts in Catherine’s video above, and gets specific to your family on a Clarity Call.', who);
     if (bandKey === 'rebuilding' || bandKey === 'steady')
       return '<b>The first instruction: pause before your next message.</b> Your Safety Account isn’t empty, which is good news, but the next contact matters more than the last one. When you do reach out, keep it short and warm, with no explanations, no requests and no pressure to reply. Catherine’s video above shows when and how.';
     const state = bandKey === 'running-low' ? 'already running low' : 'already overdrawn';
@@ -191,7 +191,8 @@
     text('qr-line', line);
     const why = whyLine(d, pName, who);
     if (el('qr-why')) { el('qr-why').textContent = why; el('qr-why').hidden = !why; }
-    text('qr-what', pron(P.what, who) + ' ' + pron(P.hope, who));
+    text('qr-what', (strained ? pron('You still talk to {them}, so read this as where the pattern leads if nothing changes, not where you are today. ', who) : '') + pron(P.what, who) + ' ' + pron(P.hope, who));
+    if (strained && el('qr-mech')) el('qr-mech').innerHTML = 'Every relationship runs on an account of safety. Every conversation is a deposit or a withdrawal, and tension is what it feels like when the account runs low. Most of what loving parents try — explaining, advising, the heartfelt talk — treats a safety problem like a communication problem. That is why the right words never seem to land. <b>None of that was your fault.</b> What rebuilding the account looks like while you still talk is what the Clarity Call is for: a conversation with a PACT advisor about your pattern and where things stand, and you leave with a first step you can actually take.';
     document.querySelectorAll('.qr-pn').forEach(e => { e.textContent = pName; });
     el('qr-backs').innerHTML = P.backs.map(b => '<li>' + esc(pron(b, who)) + '</li>').join('');
     if (el('qr-first')) el('qr-first').innerHTML = firstInstruction(d, pName, who, bandKey);

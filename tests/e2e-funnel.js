@@ -137,7 +137,7 @@ const hiddenSales = async (page) => ({
     const why = await page.locator('#qr-why').innerText();
     check(`[${k}] why-this-fits line shown`, why.startsWith('Why this fits'), why);
     const first = await page.locator('#qr-first').innerText();
-    const expectFirst = k === 'shielded' ? 'honor the distance' : 'pause before your next message'; // these answers score 54, Rebuilding
+    const expectFirst = k === 'shielded' ? 'honor the distance' : 'don’t reach out yet'; // stopped talking: capped at 49, Running Low
     check(`[${k}] first instruction fits (${expectFirst})`, first.includes(expectFirst), first);
     check(`[${k}] silence section shown`, await page.locator('#qr-silname').innerText() !== '', '');
     check(`[${k}] care note ${k === 'shielded' ? 'shown' : 'hidden'}`, (await page.locator('#qr-care').isVisible()) === (k === 'shielded'));
@@ -233,7 +233,16 @@ const hiddenSales = async (page) => ({
     await answer(page, Object.assign({}, BASE_E, { 'Where do things stand': 'blocked', 'How did the distance': 'one event' }));
     await gate(page);
     const first = await page.locator('#qr-first').innerText();
-    check('[boundary] blocked → honor the boundary, never "reach out"', first.includes('honor the boundary') && !/send (a|one) /i.test(first), first);
+    check('[boundary] blocked → honor the boundary, never "reach out"', first.includes('honor the boundary') && !/when you do reach out/i.test(first), first);
+    await ctx.close();
+  }
+  {
+    const ctx = await newContext(browser); const page = await ctx.newPage();
+    await page.goto(ORIGIN + '/');
+    await answer(page, Object.assign({}, BASE_E, { 'Where do things stand': 'rarely', 'How long since': 'Under 6', 'Have you heard': ['I’m done'], 'already tried': ['Nothing yet'], 'Quick check': 'All three' }));
+    await gate(page);
+    const first = await page.locator('#qr-first').innerText(), band = await page.locator('#qr-band').innerText();
+    check('[boundary] "I’m done. Don’t contact me" heard → honor the boundary, capped below Rebuilding', first.includes('honor the boundary') && band === 'Running Low', band + ' / ' + first);
     await ctx.close();
   }
 
@@ -374,6 +383,11 @@ const hiddenSales = async (page) => ({
     check('[dq] same person after reload: still no calendar', await page.locator('#received').isVisible());
     await page.click('#dq-change');
     check('[dq] "Picked the wrong answer?" reopens the question', (await page.locator('#appform').isVisible()) && !(await page.locator('#received').isVisible()));
+    await page.locator('#appform .opt', { hasText: 'payment option' }).click();
+    await page.click('#subbtn');
+    await page.waitForSelector('#approved:not([hidden])');
+    const apps = ctx.log.api.filter(a => a.path === '/apply').map(a => JSON.parse(a.body));
+    check('[dq] changed answer: second application flagged changed_from=cant-invest, no conversion events', apps.length === 2 && apps[1].changed_from === 'cant-invest' && apps[1].qualified === true && fbqEvents(ctx.log, 'SubmitApplication').length === 0 && ctx.log.gtag.filter(a => a[1] === 'conversion').length === 0, JSON.stringify(apps.map(a => [a.answers.money, a.changed_from])));
     // another person on the same device is not locked out
     await page.evaluate(() => { const q = JSON.parse(localStorage.getItem('wh_quiz')); q.email = 'other@example.com'; localStorage.setItem('wh_quiz', JSON.stringify(q)); localStorage.setItem('wh_call_dq', JSON.stringify({ email: 'pat@example.com', ts: Date.now() })); });
     await page.reload(); await page.waitForSelector('#qr:not([hidden])');
@@ -420,6 +434,23 @@ const hiddenSales = async (page) => ({
     check('[video] BookingReveal once via video; 60 s and reveal beacons once', rv.length === 1 && rv[0][2].via === 'video' && beacons(ctx.log, 'quiz-watch60').length === 1 && beacons(ctx.log, 'quiz-reveal').length === 1, JSON.stringify(rv));
     check('[video] no page errors', errs.length === 0, errs.join(' | '));
     await page.screenshot({ path: path.join(SHOTS, 'desktop-revealed.png') });
+    await ctx.close();
+  }
+
+  // 6b2. A reader who reaches the end early sees a countdown, not nothing
+  if (SAMPLE) {
+    const ctx = await newContext(browser, { device: PHONE, mock: { video: true } }); const page = await ctx.newPage();
+    await page.goto(ORIGIN + '/');
+    await answer(page, BASE_E); await gate(page);
+    await page.locator('#report-end').scrollIntoViewIfNeeded();
+    await page.waitForSelector('#read-done:not([hidden])', { timeout: 4000 }).catch(() => {});
+    const t1 = await page.locator('#read-done').innerText().catch(() => '');
+    check('[reader] end reached early: disabled button with a countdown', (await page.locator('#read-done').isDisabled()) && /ready in \d+ s/.test(t1), t1);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); // past the report: the countdown keeps going
+    await page.waitForTimeout(3200);
+    const t2 = await page.locator('#read-done').innerText();
+    check('[reader] countdown keeps running after scrolling past the report', parseInt(t2.match(/\d+/)[0]) < parseInt(t1.match(/\d+/)[0]), t1 + ' → ' + t2);
+    check('[reader] still hidden before the countdown ends', !(await page.locator('#cta-top').isVisible()));
     await ctx.close();
   }
 
@@ -476,7 +507,7 @@ const hiddenSales = async (page) => ({
     const when = await page.locator('#bk-when').innerText();
     check('[booked] call time shown in the parent’s time zone', when.startsWith('Your call:'), when);
     check('[booked] calendar buttons shown', await page.locator('#bk-cal').isVisible());
-    check('[booked] YES fallback shown', (await page.locator('.bk-fallback').innerText()).includes('info@'));
+    check('[booked] YES fallback shown', await page.locator('.bk-fallback', { hasText: 'info@' }).isVisible());
     await page.screenshot({ path: path.join(SHOTS, 'phone-booked.png') }).catch(() => {});
     await page.reload(); await page.waitForTimeout(1200);
     check('[booked] reload adds no second Schedule', fbqEvents(ctx.log, 'Schedule').length === 1);
@@ -489,6 +520,7 @@ const hiddenSales = async (page) => ({
     await page.reload(); await page.waitForTimeout(9500); // three lookups, 4 s apart
     check('[booked] no appointment found → no browser Schedule', fbqEvents(ctx.log, 'Schedule').length === 0);
     check('[booked] lookup retried 3 times', ctx.log.api.filter(a => a.path === '/quiz-appt').length === 3);
+    check('[booked] no call time: step 2 points to the confirmation email', await page.locator('#bk-calhelp').isVisible());
     await ctx.close();
   }
 
