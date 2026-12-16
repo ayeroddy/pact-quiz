@@ -39,7 +39,7 @@
     // reading below it, scroll by exactly the height it adds (no jump, no unexpected scrolling).
     const ref = $('report'), before = ref.getBoundingClientRect().top;
     // The booking button takes the place of Play / Start over, right under Catherine's video, where the eyes are.
-    document.querySelector('.qv-ctrl').hidden = true; $('vsl-alt').hidden = true; $('qv-book').hidden = false;
+    document.querySelector('.qv-ctrl').hidden = true; $('vsl-alt').hidden = true; $('qv-lock').hidden = true; $('qv-book').hidden = false;
     $('vsl-err').textContent = 'The video won’t play right now. Your full written report is just below.';
     $('qv-book').classList.add('reveal');
     $('cta-top').hidden = false; $('after').hidden = false; $('readgate').hidden = true;
@@ -123,9 +123,24 @@
     MILESTONES.forEach(s => { if (active >= s) track('w' + s, 'VideoWatch', { seconds: s, pattern: pagePattern }, s === UNLOCK_SEC ? 'quiz-watch40' : null); });
     if (v.duration) [25, 50, 75, 95].forEach(p => { if (active >= v.duration * p / 100) track('p' + p, 'VideoProgress', { percent: p, pattern: pagePattern }); });
     if (active >= UNLOCK_SEC) unlock('video');
+    lockState(playing);
     if (playing && Math.round(active * 4) % 20 === 0) { try { sessionStorage.setItem('wh_watch', JSON.stringify({ r: rid(), s: active })); } catch (e) {} }
     pin();
   }, 250);
+
+  // The locked button under the video says what unlocks it and fills up as the parent watches.
+  let lockMsg = '';
+  function lockState(playing) {
+    if (unlocked) return;
+    const left = Math.max(1, Math.ceil(UNLOCK_SEC - active));
+    let msg;
+    if (videoFailed) msg = 'The video won’t play right now. Your next step appears at the end of your report below.';
+    else if (!unmuted) msg = active > 0 ? 'Tap the video for sound to keep going: ' + left + ' seconds to go.' : 'Tap the video for sound. This unlocks after ' + UNLOCK_SEC + ' seconds of Catherine’s video.';
+    else if (v.paused || v.ended) msg = 'Paused. Press play to keep going: ' + left + ' seconds to go.';
+    else msg = playing ? 'Unlocks in ' + left + ' seconds. Keep watching.' : 'Loading… ' + left + ' seconds to go.';
+    if (msg !== lockMsg) { lockMsg = msg; $('qv-locktext').textContent = msg; }
+    $('qv-lockbtn').style.setProperty('--p', Math.min(100, Math.round(100 * active / UNLOCK_SEC)) + '%');
+  }
 
   /* ───── readers: time with the report in view, then the end of the report ───── */
   let readSecs = 0, reportInView = false, endSeen = false;

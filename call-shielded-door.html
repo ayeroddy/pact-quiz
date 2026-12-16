@@ -92,6 +92,10 @@ document.head.appendChild(s);
         <div class="qv-paused" id="qvpaused"><span><svg viewBox="0 0 24 24" fill="#0d0d0d" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></div>
         <div class="qv-bar"><i id="qvprog"></i></div>
       </div>
+      <!-- Before the reveal: the booking button, locked, in the spot where it will appear, with what unlocks it. -->
+      <div class="qv-lock" id="qv-lock">
+        <button type="button" class="btn locked" id="qv-lockbtn" disabled aria-describedby="qv-locktext"><span>Book my free Clarity Call<small id="qv-locktext">Tap the video for sound. This unlocks after 40 seconds of Catherine’s video.</small></span></button>
+      </div>
       <div class="qv-ctrl">
         <button type="button" class="btn2" id="qv-toggle">▶ Play with sound</button>
         <button type="button" class="btn2" id="qv-restart">↺ Start over</button>

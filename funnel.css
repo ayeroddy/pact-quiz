@@ -157,6 +157,10 @@ footer .fine{font-size:13.5px;color:#fff;max-width:720px;margin:10px auto 0}
 .qv-paused svg{width:34px;height:34px;margin-left:6px}
 .qv-ctrl{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 0}
 .qv-book{margin:18px auto 0;max-width:440px}
+.qv-lock{margin:18px auto 0;max-width:440px}
+.btn.locked{background:linear-gradient(90deg,var(--yellow) var(--p,0%),var(--cream-deep) var(--p,0%));color:var(--muted);box-shadow:none;border:2px dashed #b9b19c;opacity:1;pointer-events:none;transition:none}
+.btn.locked small{color:var(--body);font-weight:600}
+.btn.locked::after{background:#8f8775 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center/22px 22px no-repeat}
 .qv-book .btn{max-width:440px}
 .vsl-alt{font-size:17px;color:var(--muted);max-width:520px;margin:14px auto 0}
 .vsl-err{font-size:17px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px 16px;max-width:520px;margin:14px auto 0}

@@ -413,6 +413,8 @@ const hiddenSales = async (page) => ({
     await page.waitForTimeout(5000);
     const pre = await page.evaluate(() => { const v = document.getElementById('qvvideo'); return { muted: v.muted, playing: !v.paused, t: v.currentTime }; });
     check('[video] muted autoplay runs but counts for nothing', pre.muted && pre.playing && pre.t > 2 && !(await page.locator('#cta-top').isVisible()) && fbqCustom(ctx.log, 'VideoWatch').length === 0, JSON.stringify(pre));
+    const lk0 = await page.locator('#qv-locktext').innerText();
+    check('[video] locked button under the video says to tap for sound', (await page.locator('#qv-lockbtn').isVisible()) && (await page.locator('#qv-lockbtn').isDisabled()) && /Tap the video for sound/.test(lk0), lk0);
     await page.locator('#qvwrap').scrollIntoViewIfNeeded();
     await page.click('#qvwrap');
     await page.waitForTimeout(300);
@@ -421,6 +423,8 @@ const hiddenSales = async (page) => ({
     const w10 = Date.now(); while (!fbqCustom(ctx.log, 'VideoWatch').some(a => a[2].seconds === 10) && Date.now() - w10 < 20000) await page.waitForTimeout(250);
     check('[video] 10 s milestone after about 10 s of watching', fbqCustom(ctx.log, 'VideoWatch').some(a => a[2].seconds === 10), (Date.now() - w10) + ' ms');
     await page.waitForTimeout(5000); // ~15 s watched
+    const lk1 = await page.locator('#qv-locktext').innerText(), fill = await page.locator('#qv-lockbtn').evaluate(e => parseInt(e.style.getPropertyValue('--p')));
+    check('[video] while watching with sound: countdown and the button filling up', /Unlocks in \d+ seconds/.test(lk1) && fill >= 30 && fill <= 45, lk1 + ' / ' + fill + '%');
     await page.click('#qv-toggle'); // pause
     await page.waitForTimeout(15000);
     check('[video] while paused nothing is counted (no 30 s milestone, still hidden)', !fbqCustom(ctx.log, 'VideoWatch').some(a => a[2].seconds === 30) && !(await page.locator('#cta-top').isVisible()));
@@ -437,6 +441,7 @@ const hiddenSales = async (page) => ({
     const t2 = (Date.now() - s0) / 1000;
     check('[video] reveal after 40 s of real watching in total (~33 s before the restart)', (await page.locator('#cta-top').isVisible()) && t2 >= 4 && t2 <= 12, t2 + ' s after restart');
     check('[video] the reveal does not move the page or stop the video', Math.abs((await page.evaluate(() => window.scrollY)) - y0) < 2 && (await page.evaluate(() => !document.getElementById('qvvideo').paused)));
+    check('[video] the locked button is gone once the real one shows', !(await page.locator('#qv-lock').isVisible()));
     check('[video] booking button appears right under the video, in view while watching', await page.locator('#qv-book .btn').isVisible() && await page.locator('#qv-book .btn').evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
     await page.click('#qvwrap'); await page.waitForTimeout(300);
     check('[video] tapping the video still pauses it after the reveal', await page.evaluate(() => document.getElementById('qvvideo').paused));
