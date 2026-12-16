@@ -176,19 +176,31 @@
     if (safety != null) {
       text('qr-score', String(safety));
       text('qr-band', bandLabel);
-      el('qr-fill').style.left = Math.max(2, Math.min(98, safety)) + '%';
-      const bar = document.querySelector('.qr-bar');
-      if (bar) { bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', 'Safety Account ' + safety + ' out of 100: ' + bandLabel); }
+      // The ring fills to the score, in the band's colour.
+      const arc = el('qr-arc');
+      if (arc) {
+        const C = 2 * Math.PI * 54;
+        arc.style.strokeDasharray = C.toFixed(1);
+        arc.style.strokeDashoffset = (C * (1 - Math.max(3, Math.min(100, safety)) / 100)).toFixed(1);
+        arc.style.stroke = ({ overdrawn: '#b5352a', 'running-low': '#c98a1b', rebuilding: '#3f8f7e', steady: '#1e7e34' })[bandKey] || '#0d0d0d';
+      }
+      const ring = el('qr-ring'); if (ring) ring.setAttribute('aria-label', 'Safety Account ' + safety + ' out of 100: ' + bandLabel);
     } else {
       // No result for this device or link: the pattern still reads.
-      document.querySelectorAll('.qr-score, .qr-bar, .qr-bands').forEach(e => { e.hidden = true; });
+      document.querySelectorAll('.qr-score, #qr-band').forEach(e => { e.hidden = true; });
       document.querySelector('.qr-note').textContent = 'We couldn’t load your Safety Account score on this device. Your pattern is below, and your full result is in the email we sent you. Or retake the quiz in about two minutes.';
       const retake = el('qr-retake'); if (retake) retake.hidden = false;
     }
     // The silence is named in the video step right under this line, so the line stays short.
-    const lead = d && d.confidence === 'unsure' ? (first ? first + ', your' : 'Your') + ' closest match is ' : (first ? first + ', your' : 'Your') + ' family is in ';
-    const line = lead + pName.replace(/^The /, 'the ') + ' pattern' + '.';
-    text('qr-line', line);
+    const unsure = !!(d && d.confidence === 'unsure');
+    const lead = (first ? esc(first) + ', your' : 'Your') + (unsure ? ' closest match is ' : ' family is in ');
+    el('qr-line').innerHTML = lead + '<em>' + pName.replace(/^The /, 'the ') + ' pattern.</em>';
+    // The six patterns: this one lit up ("You", or "Closest" when the answers didn't point clearly).
+    document.querySelectorAll('.pat').forEach(li => {
+      const on = li.dataset.p === pName;
+      li.classList.toggle('on', on);
+      if (on) { li.dataset.tag = unsure ? 'Closest' : 'You'; li.setAttribute('aria-current', 'true'); li.insertAdjacentHTML('beforeend', '<span class="sr-only"> (your pattern)</span>'); }
+    });
     const why = whyLine(d, pName, who);
     if (el('qr-why')) { el('qr-why').textContent = why; el('qr-why').hidden = !why; }
     text('qr-what', (strained ? pron('You still talk to {them}, so read this as where the pattern leads if nothing changes, not where you are today. ', who) : '') + pron(P.what, who) + ' ' + pron(P.hope, who));
