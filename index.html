@@ -401,6 +401,27 @@ function loadProgress(){
   }catch(e){}
 }
 
+/* Where people stop: each question (and the email form) counts once per visit when it is shown.
+   Names: quiz-q-who, quiz-q-contact, then by path quiz-q-e-<id> (limited or no contact) or quiz-q-s-<id> (still
+   talking); the note from Catherine is "note"; quiz-gate-view = the email form shown. Sent as a count to the lead
+   server (/pv) and as a Meta custom event QuizStep, so drop-off reads as shown(question) vs shown(next). */
+const STEPS_KEY = 'wh_qsteps';
+function stepName(q){
+  const id = q.inter ? 'note' : q.id;
+  if (id === 'who' || id === 'contact') return 'quiz-q-' + id;
+  return 'quiz-q-' + (state.answers.contact === 'strained' ? 's' : 'e') + '-' + id;
+}
+function stepSeen(name, params){
+  let seen = [];
+  try{ seen = JSON.parse(sessionStorage.getItem(STEPS_KEY) || '[]'); }catch(e){}
+  if (seen.includes(name)) return; // going back and forth never counts a question twice
+  seen.push(name);
+  try{ sessionStorage.setItem(STEPS_KEY, JSON.stringify(seen)); }catch(e){}
+  if (!window.LIVE) return;
+  try{ navigator.sendBeacon(API + '/pv', name); }catch(e){}
+  try{ fbq('trackCustom', 'QuizStep', params); }catch(e){}
+}
+
 function render(focus){
   const q = state.list[state.i];
   const host = $('qhost');
@@ -463,6 +484,8 @@ function render(focus){
   }
   if (state.i>0) $('q-back').addEventListener('click', back);
   if (focus){ const t = host.querySelector('.qtitle'); if (t) t.focus({preventScroll:true}); }
+  const realNo = q.inter ? null : answered + 1;
+  stepSeen(stepName(q), { step: stepName(q).replace(/^quiz-q-/, ''), number: realNo, of: realQs, track: state.answers.contact === 'strained' ? 'strained' : state.answers.contact ? 'estranged' : 'unknown' });
 }
 
 function firstAnswer(){
@@ -535,6 +558,7 @@ function showGate(){
     'A short video Catherine recorded for parents in it'];
   $('g-list').innerHTML = items.map(t=>`<li>${esc(t)}</li>`).join('');
   $('calc').hidden = true; $('gate').hidden = false; window.scrollTo({top:0});
+  stepSeen('quiz-gate-view', { step: 'gate', track: scored.track });
   $('g-title').focus({preventScroll:true});
 }
 

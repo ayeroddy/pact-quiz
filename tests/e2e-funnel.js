@@ -167,6 +167,13 @@ const hiddenSales = async (page) => ({
     const rv = fbqCustom(ctx.log, 'BookingReveal');
     check(`[${k}] BookingReveal once (via fallback) + reveal beacon`, rv.length === 1 && rv[0][2].via === 'fallback' && beacons(ctx.log, 'quiz-reveal').length === 1, JSON.stringify(rv));
     check(`[${k}] QuizComplete once`, fbqCustom(ctx.log, 'QuizComplete').length === 1);
+    if (k === 'fade') {
+      const steps = ctx.log.api.filter(a => a.path === '/pv' && /^quiz-(q-|gate-view)/.test(a.body)).map(a => a.body);
+      const want = ['quiz-q-who', 'quiz-q-contact', 'quiz-q-e-start', 'quiz-q-e-heard', 'quiz-q-e-duration', 'quiz-q-e-messages', 'quiz-q-e-leaks', 'quiz-q-e-tried', 'quiz-q-e-note', 'quiz-q-e-portrait', 'quiz-q-e-situation', 'quiz-q-e-goal', 'quiz-gate-view'];
+      check('[steps] estranged path: every question counted once, in order, then the email form', JSON.stringify(steps) === JSON.stringify(want), steps.join(','));
+      const qs = fbqCustom(ctx.log, 'QuizStep');
+      check('[steps] Meta QuizStep once per step, with question number and path', qs.length === 13 && qs[2][2].step === 'e-start' && qs[2][2].number === 3 && qs[2][2].of === 11 && qs[2][2].track === 'estranged', JSON.stringify(qs[2]));
+    }
     check(`[${k}] no unexpected external requests`, ctx.log.unexpected.length === 0, ctx.log.unexpected.join(', '));
     if (k === 'rupture') await page.screenshot({ path: path.join(SHOTS, 'desktop-result-rupture.png'), fullPage: false });
     await ctx.close();
@@ -194,6 +201,8 @@ const hiddenSales = async (page) => ({
     await page.screenshot({ path: path.join(SHOTS, 'phone-gate.png'), fullPage: true });
     await gate(page, 'Ann', 'ann@example.com');
     const pl = JSON.parse(ctx.log.api.find(a => a.path === '/quiz-lead').body);
+    const ssteps = ctx.log.api.filter(a => a.path === '/pv' && /^quiz-(q-|gate-view)/.test(a.body)).map(a => a.body);
+    check('[steps] still-talking path counted under quiz-q-s-*', JSON.stringify(ssteps) === JSON.stringify(['quiz-q-who', 'quiz-q-contact', 'quiz-q-s-start', 'quiz-q-s-heard', 'quiz-q-s-duration', 'quiz-q-s-tried', 'quiz-q-s-note', 'quiz-q-s-portrait', 'quiz-q-s-situation', 'quiz-q-s-goal', 'quiz-gate-view']), ssteps.join(','));
     check('[strained] payload: strained track, no messages/leaks answers', pl.track === 'strained' && pl.fields['Quiz Messages'] === '' && pl.fields['Quiz Leaks'] === '', JSON.stringify(pl.fields));
     const first = await page.locator('#qr-first').innerText();
     check('[strained] first instruction is for a relationship that still talks', first.includes('make every conversation cost less'), first);
@@ -280,6 +289,8 @@ const hiddenSales = async (page) => ({
     // reload mid-quiz resumes
     await page.reload();
     check('[progress] a reload resumes at the same question', (await page.locator('#q-title').innerText()).includes('How did the distance'));
+    const dup = ctx.log.api.filter(a => a.path === '/pv' && a.body.startsWith('quiz-q-')).map(a => a.body);
+    check('[steps] going back and reloading never counts a question twice', dup.length === new Set(dup).size, dup.join(','));
     // multi-select needs an answer
     await page.locator('button.opt', { hasText: 'one event' }).click();
     await page.waitForFunction(() => document.getElementById('q-title').innerText.includes('Have you heard'));
