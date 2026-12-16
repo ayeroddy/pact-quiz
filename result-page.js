@@ -12,12 +12,13 @@
   // Relationship Clarity Call [Q]: the quiz applicants' own calendar (created Nov 30 2026)
   const CAL = 'https://api.leadconnectorhq.com/widget/booking/erXCe41fFI0OjFkV0DsR';
   const SRC = 'quiz-call';
-  const UNLOCK_SEC = 40;  // active watching that reveals the call (Chris, Dec 16)
-  const READ_SEC = 45;    // time with the written report in view before a reader can reveal it
+  const UNLOCK_SEC = 40;  // seconds of watching (or reading the report) that reveal the call (Dec 16)
+  // One countdown for both ways in: active watching and time with the written report in view add to the same
+  // clock (never both at once), so the number under the video and the one under the report always match.
   const $ = id => document.getElementById(id);
   const v = $('qvvideo'), wrap = $('qvwrap'), sound = $('qvsound'), paused = $('qvpaused'), bar = $('qvprog');
   let quiz = null, pagePattern = '', known = null, needContact = true, tapped = false;
-  let unlocked = false, unmuted = false, active = 0, videoFailed = false;
+  let unlocked = false, unmuted = false, active = 0, progress = 0, videoFailed = false, lastSource = '';
 
   /* ───── tracking: custom events for the funnel's steps (live domain only), each once per page load ───── */
   const sent = new Set();
@@ -66,7 +67,7 @@
     // Already unlocked by this parent (same result id): show everything straight away.
     if (rid() && get('wh_unlocked') === rid()) unlock('returning');
     // Watching resumes where it left off after a reload (same result, same tab).
-    try { const w = JSON.parse(sessionStorage.getItem('wh_watch') || 'null'); if (w && w.r === rid()) active = Math.min(UNLOCK_SEC, +w.s || 0); } catch (err) {}
+    try { const w = JSON.parse(sessionStorage.getItem('wh_watch') || 'null'); if (w && w.r === rid()) { active = +w.a || 0; progress = Math.min(UNLOCK_SEC, +w.s || 0); } } catch (err) {}
   });
 
   function setToggle() {
@@ -115,47 +116,54 @@
   setInterval(() => {
     const now = performance.now();
     const playing = unmuted && !v.paused && !v.ended && !v.muted && v.volume > 0 && v.readyState >= 3 && document.visibilityState === 'visible';
+    const dt = lastT == null ? 0 : Math.min((now - lastWall) / 1000, 0.5);
+    let source = '';
     if (playing && lastT != null) {
-      const dt = (now - lastWall) / 1000, dm = v.currentTime - lastT;
-      if (dm > 0 && dm <= 1.5) active += Math.min(dt, 0.5); // a seek (or a stall) adds nothing
+      const dm = v.currentTime - lastT;
+      if (dm > 0 && dm <= 1.5) { active += dt; source = 'video'; } // a seek (or a stall) adds nothing
     }
+    if (!source && !unlocked && (reportInView || endSeen) && document.visibilityState === 'visible') source = 'reading';
+    if (source && !unlocked) { progress += dt; lastSource = source; }
     lastT = v.currentTime; lastWall = now;
     MILESTONES.forEach(s => { if (active >= s) track('w' + s, 'VideoWatch', { seconds: s, pattern: pagePattern }, s === UNLOCK_SEC ? 'quiz-watch40' : null); });
     if (v.duration) [25, 50, 75, 95].forEach(p => { if (active >= v.duration * p / 100) track('p' + p, 'VideoProgress', { percent: p, pattern: pagePattern }); });
-    if (active >= UNLOCK_SEC) unlock('video');
-    lockState(playing);
-    if (playing && Math.round(active * 4) % 20 === 0) { try { sessionStorage.setItem('wh_watch', JSON.stringify({ r: rid(), s: active })); } catch (e) {} }
+    if (progress >= UNLOCK_SEC && source === 'video') unlock('video');
+    lockState(playing, source);
+    checkReader();
+    if (source && Math.round(progress * 4) % 20 === 0) { try { sessionStorage.setItem('wh_watch', JSON.stringify({ r: rid(), s: progress, a: active })); } catch (e) {} }
     pin();
   }, 250);
 
   // The locked button under the video says what unlocks it and fills up as the parent watches.
   let lockMsg = '';
-  function lockState(playing) {
+  function lockState(playing, source) {
     if (unlocked) return;
-    const left = Math.max(1, Math.ceil(UNLOCK_SEC - active));
+    const left = Math.max(1, Math.ceil(UNLOCK_SEC - progress));
     let msg;
     if (videoFailed) msg = 'The video won’t play right now. Your next step appears at the end of your report below.';
-    else if (!unmuted) msg = active > 0 ? 'Tap the video for sound to keep going: ' + left + ' seconds to go.' : 'Tap the video for sound. This unlocks after ' + UNLOCK_SEC + ' seconds of Catherine’s video.';
-    else if (v.paused || v.ended) msg = 'Paused. Press play to keep going: ' + left + ' seconds to go.';
+    else if (progress >= UNLOCK_SEC) msg = 'Ready: press play, or reach the end of your report below.';
+    else if (source === 'reading') msg = 'Reading your report counts too. Unlocks in ' + left + ' seconds.';
+    else if (!unmuted) msg = progress > 0 ? 'Tap the video for sound to keep going. Unlocks in ' + left + ' seconds.' : 'Tap the video for sound. This unlocks after ' + UNLOCK_SEC + ' seconds of Catherine’s video.';
+    else if (v.paused || v.ended) msg = 'Paused. Press play to keep going. Unlocks in ' + left + ' seconds.';
     else msg = playing ? 'Unlocks in ' + left + ' seconds. Keep watching.' : 'Loading… ' + left + ' seconds to go.';
     if (msg !== lockMsg) { lockMsg = msg; $('qv-locktext').textContent = msg; }
-    $('qv-lockbtn').style.setProperty('--p', Math.min(100, Math.round(100 * active / UNLOCK_SEC)) + '%');
+    $('qv-lockbtn').style.setProperty('--p', Math.min(100, Math.round(100 * progress / UNLOCK_SEC)) + '%');
   }
 
   /* ───── readers: time with the report in view, then the end of the report ───── */
-  let readSecs = 0, reportInView = false, endSeen = false;
+  let reportInView = false, endSeen = false;
   const io = new IntersectionObserver(entries => entries.forEach(en => {
     if (en.target.id === 'report-card') reportInView = en.isIntersecting && en.intersectionRect.height >= Math.min(window.innerHeight * 0.4, en.boundingClientRect.height * 0.6);
     if (en.target.id === 'report-end' && en.isIntersecting) { endSeen = true; checkReader(); }
   }), { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
   io.observe($('report-card')); io.observe($('report-end'));
-  setInterval(() => { if (!unlocked && (reportInView || endSeen) && document.visibilityState === 'visible') { readSecs++; checkReader(); } }, 1000);
+  // At the end of the report: the same countdown as under the video, then a button that reveals the call.
   function checkReader() {
     if (unlocked || !endSeen) return;
     const b = $('read-done'); b.hidden = false;
-    const left = READ_SEC - readSecs;
-    if (videoFailed || left <= 0) { b.disabled = false; b.textContent = 'I’ve read my report. Show my next step'; }
-    else { b.disabled = true; b.textContent = 'Your next step is ready in ' + left + ' s'; }
+    const left = Math.ceil(UNLOCK_SEC - progress);
+    if (videoFailed || left <= 0) { if (b.disabled !== false || !b.dataset.ready) { b.disabled = false; b.dataset.ready = '1'; b.textContent = 'I’ve read my report. Show my next step'; } }
+    else { b.disabled = true; const t = 'Your next step unlocks in ' + left + ' seconds'; if (b.textContent !== t) b.textContent = t; }
   }
   $('read-done').addEventListener('click', () => unlock(videoFailed ? 'fallback' : 'reading'));
 

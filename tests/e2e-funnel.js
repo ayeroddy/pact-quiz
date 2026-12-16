@@ -96,7 +96,7 @@ const BASE_S = { 'Who are you': 'My daughter', 'Where do things stand': 'still t
 const START_TEXT = { fade: 'no fight', rupture: 'one event', rewrite: 'childhood I don', household: 'met h', shielded: 'named something', standoff: 'falling-out', unsure: 'not sure' };
 
 async function gate(page, first = 'Pat', email = 'pat@example.com') {
-  await page.fill('#g-fname', first); await page.fill('#g-email', email);
+  await page.fill('#g-fname', first); await page.fill('#g-email', email); await page.fill('#g-phone', '(555) 123-4567');
   await Promise.all([page.waitForURL(/call-.*\.html/, { timeout: 10000 }), page.click('#g-btn')]);
   await page.waitForSelector('#qr:not([hidden])');
 }
@@ -289,7 +289,14 @@ const hiddenSales = async (page) => ({
     // gate validation + typo suggestion
     await page.click('#g-btn');
     check('[gate] empty submit shows an error and does not send', (await page.locator('#g-err').isVisible()) && !ctx.log.api.some(a => a.path === '/quiz-lead'));
-    await page.fill('#g-fname', 'Lou'); await page.fill('#g-email', 'lou@gmial.com'); await page.locator('#g-email').blur();
+    await page.fill('#g-fname', 'Lou'); await page.fill('#g-email', 'lou@example.com');
+    await page.click('#g-btn');
+    check('[gate] phone required: name + email without a mobile number is stopped', (await page.locator('#g-err').innerText()).includes('mobile number') && !ctx.log.api.some(a => a.path === '/quiz-lead'));
+    await page.fill('#g-phone', '555-12');
+    await page.click('#g-btn');
+    check('[gate] a too-short mobile number is stopped', (await page.locator('#g-err').isVisible()) && !ctx.log.api.some(a => a.path === '/quiz-lead'));
+    await page.fill('#g-phone', '+1 (555) 123-4567');
+    await page.fill('#g-email', 'lou@gmial.com'); await page.locator('#g-email').blur();
     const sug = await page.locator('#g-suggest').innerText();
     check('[gate] gmial.com → suggests gmail.com', sug.includes('lou@gmail.com'), sug);
     await page.click('#g-fix');
@@ -460,7 +467,9 @@ const hiddenSales = async (page) => ({
     await page.locator('#report-end').scrollIntoViewIfNeeded();
     await page.waitForSelector('#read-done:not([hidden])', { timeout: 4000 }).catch(() => {});
     const t1 = await page.locator('#read-done').innerText().catch(() => '');
-    check('[reader] end reached early: disabled button with a countdown', (await page.locator('#read-done').isDisabled()) && /ready in \d+ s/.test(t1), t1);
+    check('[reader] end reached early: disabled button with a countdown', (await page.locator('#read-done').isDisabled()) && /unlocks in \d+ seconds/.test(t1), t1);
+    const lk = await page.locator('#qv-locktext').innerText();
+    check('[reader] the countdown at the end of the report matches the one under the video', lk.match(/(\d+) seconds/) && Math.abs(parseInt(lk.match(/(\d+) seconds/)[1]) - parseInt(t1.match(/\d+/)[0])) <= 1, lk + ' | ' + t1);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); // past the report: the countdown keeps going
     await page.waitForTimeout(3200);
     const t2 = await page.locator('#read-done').innerText();

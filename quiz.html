@@ -225,9 +225,9 @@ document.head.appendChild(s);
         <div><label class="fl" for="g-email">Email</label><input type="email" id="g-email" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-describedby="g-suggest"></div>
       </div>
       <div class="suggest" id="g-suggest" aria-live="polite" hidden></div>
-      <div class="field"><label class="fl" for="g-phone">Mobile number <span style="font-weight:400">(optional)</span></label>
-        <input type="tel" id="g-phone" autocomplete="tel" inputmode="tel">
-        <p class="fhelp">Only if you’d like a text with your result and reminders. Check the box below to agree.</p></div>
+      <div class="field"><label class="fl" for="g-phone">Mobile number</label>
+        <input type="tel" id="g-phone" required autocomplete="tel" inputmode="tel" aria-describedby="g-phonehelp">
+        <p class="fhelp" id="g-phonehelp">So Catherine’s team can reach you about your result. We only text you if you tick the box below.</p></div>
       <label class="consent"><input type="checkbox" id="g-sms"> Text me about my result and occasional messages from Catherine's team. Message and data rates may apply. Reply STOP to opt out.</label>
       <button class="btn" type="submit" id="g-btn" style="margin-top:18px">Show my full result</button>
       <div class="err" id="g-err" role="alert" hidden></div>
@@ -594,11 +594,14 @@ async function submitGate(e){
   e.preventDefault();
   if (submitting) return false;
   const fname = $('g-fname').value.trim(), email = $('g-email').value.trim();
-  const badName = !fname, badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-  $('g-fname').setAttribute('aria-invalid', badName); $('g-email').setAttribute('aria-invalid', badEmail);
-  if (badName || badEmail){
-    $('g-err').textContent = badName && badEmail ? 'Please enter your first name and a valid email.' : badName ? 'Please enter your first name.' : 'Please check your email address.';
-    $('g-err').hidden = false; (badName ? $('g-fname') : $('g-email')).focus(); return false;
+  // A mobile number is required: 10 to 15 digits once spaces, dashes, brackets, dots and a leading + are taken out.
+  const phoneDigits = $('g-phone').value.replace(/[^0-9]/g, '');
+  const badName = !fname, badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email), badPhone = phoneDigits.length < 10 || phoneDigits.length > 15;
+  $('g-fname').setAttribute('aria-invalid', badName); $('g-email').setAttribute('aria-invalid', badEmail); $('g-phone').setAttribute('aria-invalid', badPhone);
+  if (badName || badEmail || badPhone){
+    const missing = [badName && 'your first name', badEmail && 'a valid email', badPhone && 'your mobile number'].filter(Boolean);
+    $('g-err').textContent = 'Please enter ' + (missing.length > 1 ? missing.slice(0, -1).join(', ') + ' and ' + missing[missing.length - 1] : missing[0]) + '.';
+    $('g-err').hidden = false; (badName ? $('g-fname') : badEmail ? $('g-email') : $('g-phone')).focus(); return false;
   }
   $('g-err').hidden = true;
   submitting = true;
