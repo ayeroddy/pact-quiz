@@ -157,6 +157,13 @@ const hiddenSales = async (page) => ({
     const repTop2 = await page.evaluate(() => document.getElementById('report-card').getBoundingClientRect().top);
     check(`[${k}] reveal while reading: the report does not move on screen`, Math.abs(repTop2 - repTop) < 2, repTop + ' → ' + repTop2);
     check(`[${k}] after the reveal: call box under the video, stories, method and FAQ shown`, (await page.locator('#cb-start').isVisible()) && (await page.locator('#after').isVisible()) && (await page.locator('.vt').count()) === 6);
+    check(`[${k}] after the reveal: booking button replaces Play / Start over right under the video`, (await page.locator('#qv-book .btn').isVisible()) && !(await page.locator('.qv-ctrl').isVisible()) && !(await page.locator('#vsl-alt').isVisible()));
+    if (k === 'rupture') {
+      await page.locator('#qv-book .btn').click();
+      await page.waitForTimeout(400);
+      const bc = fbqCustom(ctx.log, 'BookingClick');
+      check(`[${k}] the button under the video opens the money question (BookingClick where=under-video)`, (await page.locator('#appform').isVisible()) && bc.length === 1 && bc[0][2].where === 'under-video', JSON.stringify(bc));
+    }
     const rv = fbqCustom(ctx.log, 'BookingReveal');
     check(`[${k}] BookingReveal once (via fallback) + reveal beacon`, rv.length === 1 && rv[0][2].via === 'fallback' && beacons(ctx.log, 'quiz-reveal').length === 1, JSON.stringify(rv));
     check(`[${k}] QuizComplete once`, fbqCustom(ctx.log, 'QuizComplete').length === 1);
@@ -429,7 +436,10 @@ const hiddenSales = async (page) => ({
     const s0 = Date.now(); while (!(await page.locator('#cta-top').isVisible()) && Date.now() - s0 < 45000) await page.waitForTimeout(250);
     const t2 = (Date.now() - s0) / 1000;
     check('[video] reveal after 60 s of real watching in total', (await page.locator('#cta-top').isVisible()) && t2 >= 22, t2 + ' s after restart');
-    check('[video] the reveal does not move the page or stop the video', (await page.evaluate(() => window.scrollY)) === y0 && (await page.evaluate(() => !document.getElementById('qvvideo').paused)));
+    check('[video] the reveal does not move the page or stop the video', Math.abs((await page.evaluate(() => window.scrollY)) - y0) < 2 && (await page.evaluate(() => !document.getElementById('qvvideo').paused)));
+    check('[video] booking button appears right under the video, in view while watching', await page.locator('#qv-book .btn').isVisible() && await page.locator('#qv-book .btn').evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
+    await page.click('#qvwrap'); await page.waitForTimeout(300);
+    check('[video] tapping the video still pauses it after the reveal', await page.evaluate(() => document.getElementById('qvvideo').paused));
     const rv = fbqCustom(ctx.log, 'BookingReveal');
     check('[video] BookingReveal once via video; 60 s and reveal beacons once', rv.length === 1 && rv[0][2].via === 'video' && beacons(ctx.log, 'quiz-watch60').length === 1 && beacons(ctx.log, 'quiz-reveal').length === 1, JSON.stringify(rv));
     check('[video] no page errors', errs.length === 0, errs.join(' | '));

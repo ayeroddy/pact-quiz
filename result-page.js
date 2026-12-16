@@ -38,6 +38,10 @@
     // Keep what the parent is looking at in place: the call box opens above the report, so if they are already
     // reading below it, scroll by exactly the height it adds (no jump, no unexpected scrolling).
     const ref = $('report'), before = ref.getBoundingClientRect().top;
+    // The booking button takes the place of Play / Start over, right under Catherine's video, where the eyes are.
+    document.querySelector('.qv-ctrl').hidden = true; $('vsl-alt').hidden = true; $('qv-book').hidden = false;
+    $('vsl-err').textContent = 'The video won’t play right now. Your full written report is just below.';
+    $('qv-book').classList.add('reveal');
     $('cta-top').hidden = false; $('after').hidden = false; $('readgate').hidden = true;
     $('cta-top').classList.add('reveal'); $('after').classList.add('reveal');
     const delta = ref.getBoundingClientRect().top - before;
@@ -141,9 +145,11 @@
   $('read-done').addEventListener('click', () => unlock(videoFailed ? 'fallback' : 'reading'));
 
   /* ───── pinned call button on phones: after the reveal, while the video plays and the call box is off screen ───── */
+  // ctrlVisible: the video's own buttons (before the reveal) or the booking button that replaces them (after) is on screen.
   let ctaVisible = false, ctrlVisible = false;
   new IntersectionObserver(es => es.forEach(en => { ctaVisible = en.isIntersecting; }), { threshold: 0 }).observe($('cta-top'));
-  new IntersectionObserver(es => es.forEach(en => { ctrlVisible = en.isIntersecting; }), { threshold: 0, rootMargin: '0px 0px -110px 0px' }).observe(document.querySelector('.qv-ctrl'));
+  const ctrlIo = new IntersectionObserver(es => { ctrlVisible = es.some(en => en.isIntersecting); }, { threshold: 0, rootMargin: '0px 0px -110px 0px' });
+  ctrlIo.observe(document.querySelector('.qv-ctrl')); ctrlIo.observe($('qv-book'));
   function pin() {
     const show = unlocked && window.innerWidth < 700 && !v.paused && unmuted && !ctaVisible && !ctrlVisible && $('appform').hidden && $('approved').hidden && $('received').hidden;
     $('pin').hidden = !show;
