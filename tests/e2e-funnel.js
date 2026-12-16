@@ -403,7 +403,7 @@ const hiddenSales = async (page) => ({
     await ctx.close();
   }
 
-  // 6b. Watching: only active, audible, advancing playback counts; pauses and seeking add nothing; 60 s reveals the call
+  // 6b. Watching: only active, audible, advancing playback counts; pauses and seeking add nothing; 40 s reveals the call
   if (!SAMPLE) check('[video] SAMPLE_MP4 not set: watching checks skipped', false, 'set SAMPLE_MP4 to any MP4 of 40+ seconds');
   else {
     const ctx = await newContext(browser, { mock: { video: true } }); const page = await ctx.newPage();
@@ -430,18 +430,18 @@ const hiddenSales = async (page) => ({
     check('[video] after resuming, the 30 s milestone needs ~15 more seconds', took >= 12 && took <= 20, took + ' s');
     await page.evaluate(() => { const v = document.getElementById('qvvideo'); v.currentTime = v.duration - 2; });
     await page.waitForTimeout(4000);
-    check('[video] seeking to the end does not reveal the call', !(await page.locator('#cta-top').isVisible()) && !fbqCustom(ctx.log, 'VideoWatch').some(a => a[2].seconds === 60));
+    check('[video] seeking to the end does not reveal the call', !(await page.locator('#cta-top').isVisible()) && !fbqCustom(ctx.log, 'VideoWatch').some(a => a[2].seconds === 40));
     const y0 = await page.evaluate(() => window.scrollY);
     await page.click('#qv-restart');
     const s0 = Date.now(); while (!(await page.locator('#cta-top').isVisible()) && Date.now() - s0 < 45000) await page.waitForTimeout(250);
     const t2 = (Date.now() - s0) / 1000;
-    check('[video] reveal after 60 s of real watching in total', (await page.locator('#cta-top').isVisible()) && t2 >= 22, t2 + ' s after restart');
+    check('[video] reveal after 40 s of real watching in total (~33 s before the restart)', (await page.locator('#cta-top').isVisible()) && t2 >= 4 && t2 <= 12, t2 + ' s after restart');
     check('[video] the reveal does not move the page or stop the video', Math.abs((await page.evaluate(() => window.scrollY)) - y0) < 2 && (await page.evaluate(() => !document.getElementById('qvvideo').paused)));
     check('[video] booking button appears right under the video, in view while watching', await page.locator('#qv-book .btn').isVisible() && await page.locator('#qv-book .btn').evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
     await page.click('#qvwrap'); await page.waitForTimeout(300);
     check('[video] tapping the video still pauses it after the reveal', await page.evaluate(() => document.getElementById('qvvideo').paused));
     const rv = fbqCustom(ctx.log, 'BookingReveal');
-    check('[video] BookingReveal once via video; 60 s and reveal beacons once', rv.length === 1 && rv[0][2].via === 'video' && beacons(ctx.log, 'quiz-watch60').length === 1 && beacons(ctx.log, 'quiz-reveal').length === 1, JSON.stringify(rv));
+    check('[video] BookingReveal once via video; 40 s and reveal beacons once', rv.length === 1 && rv[0][2].via === 'video' && beacons(ctx.log, 'quiz-watch40').length === 1 && beacons(ctx.log, 'quiz-reveal').length === 1, JSON.stringify(rv));
     check('[video] no page errors', errs.length === 0, errs.join(' | '));
     await page.screenshot({ path: path.join(SHOTS, 'desktop-revealed.png') });
     await ctx.close();

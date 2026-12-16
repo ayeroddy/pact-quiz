@@ -2,7 +2,7 @@
    the calendar. quiz-result.js renders the result and fires 'quiz-result'; this file does the rest.
 
    Reveal rule (Dec 2026): the call box, the member stories, the method, the FAQ and every booking button stay
-   hidden until the parent has actively watched 60 seconds of Catherine's video: playing, with sound, on a visible
+   hidden until the parent has actively watched 40 seconds of Catherine's video: playing, with sound, on a visible
    tab, while the video is actually advancing. Muted autoplay, pauses, buffering and seeking forward add nothing.
    Readers get the same reveal once they have spent time with the written report and reached its end; if the
    video cannot play, reaching the end of the report is enough. A parent who already unlocked it keeps it. */
@@ -12,7 +12,7 @@
   // Relationship Clarity Call [Q]: the quiz applicants' own calendar (created Nov 30 2026)
   const CAL = 'https://api.leadconnectorhq.com/widget/booking/erXCe41fFI0OjFkV0DsR';
   const SRC = 'quiz-call';
-  const UNLOCK_SEC = 60;  // active watching that reveals the call
+  const UNLOCK_SEC = 40;  // active watching that reveals the call (Chris, Dec 16)
   const READ_SEC = 45;    // time with the written report in view before a reader can reveal it
   const $ = id => document.getElementById(id);
   const v = $('qvvideo'), wrap = $('qvwrap'), sound = $('qvsound'), paused = $('qvpaused'), bar = $('qvprog');
@@ -111,7 +111,7 @@
 
   // Active watching: wall-clock time while the video really plays with sound on a visible tab.
   let lastT = null, lastWall = 0;
-  const MILESTONES = [10, 30, 60, 120];
+  const MILESTONES = [10, 30, 40, 60, 120];
   setInterval(() => {
     const now = performance.now();
     const playing = unmuted && !v.paused && !v.ended && !v.muted && v.volume > 0 && v.readyState >= 3 && document.visibilityState === 'visible';
@@ -120,7 +120,7 @@
       if (dm > 0 && dm <= 1.5) active += Math.min(dt, 0.5); // a seek (or a stall) adds nothing
     }
     lastT = v.currentTime; lastWall = now;
-    MILESTONES.forEach(s => { if (active >= s) track('w' + s, 'VideoWatch', { seconds: s, pattern: pagePattern }, s === 60 ? 'quiz-watch60' : null); });
+    MILESTONES.forEach(s => { if (active >= s) track('w' + s, 'VideoWatch', { seconds: s, pattern: pagePattern }, s === UNLOCK_SEC ? 'quiz-watch40' : null); });
     if (v.duration) [25, 50, 75, 95].forEach(p => { if (active >= v.duration * p / 100) track('p' + p, 'VideoProgress', { percent: p, pattern: pagePattern }); });
     if (active >= UNLOCK_SEC) unlock('video');
     if (playing && Math.round(active * 4) % 20 === 0) { try { sessionStorage.setItem('wh_watch', JSON.stringify({ r: rid(), s: active })); } catch (e) {} }
