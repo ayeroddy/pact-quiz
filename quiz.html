@@ -591,11 +591,22 @@ function checkEmail(){
 $('g-email').addEventListener('blur', checkEmail);
 $('g-email').addEventListener('input', ()=>{ if (!$('g-suggest').hidden) checkEmail(); });
 
+// Ad click ids. gclid / gbraid / wbraid ride to the result page, whose /apply keeps them for the server-side
+// "WH Call Booked" upload to Google Ads (worker /google-booked); GoHighLevel also reads them off the result page's URL.
+const CLICK_IDS = ['fbclid', 'gclid', 'gbraid', 'wbraid'];
 function carry(){
-  // Non-PII context only: campaign params and the click id ride through to the result page.
+  // Non-PII context only: campaign params and the click ids ride through to the result page.
   const out = new URLSearchParams();
-  for (const [k,v] of QS) if (/^utm_/i.test(k) || k === 'fbclid' || k === 'src') out.set(k, v);
+  for (const [k,v] of QS) if (/^utm_/i.test(k) || CLICK_IDS.includes(k) || k === 'src') out.set(k, v);
   return out;
+}
+// Meta browser ids for the server-side Lead (same event id as the browser Lead, so Meta counts it once).
+function cookie(name){ const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
+function metaIds(){
+  const fbp = cookie('_fbp');
+  let fbc = cookie('_fbc');
+  if (!fbc && QS.get('fbclid')) fbc = 'fb.1.' + Date.now() + '.' + QS.get('fbclid');
+  return { fbp: fbp || undefined, fbc: fbc || undefined };
 }
 
 // POST /quiz-lead with one retry. true = the worker took it (2xx). Each try gets its own time limit so a slow
@@ -641,6 +652,8 @@ async function submitGate(e){
   const result = { r, first:fname, email, phone, hook, who:res.who, track:res.track, pattern:res.pattern, silence:res.silence,
     safety:res.safety, band:res.band, confidence:res.confidence, concern:res.concern, boundary:res.boundary,
     goal:answers.goal || '', ts:Date.now(),
+    // Google click ids, kept with the result so a reload or a later visit on this device can still send them with /apply
+    click: Object.fromEntries(['gclid','gbraid','wbraid'].filter(k=>QS.get(k)).map(k=>[k, QS.get(k).slice(0, 200)])),
     // answers the result page personalizes with, and the four the Clarity Call application would otherwise ask again (same device only)
     a:{ contact:answers.contact, duration:answers.duration, tried:answers.tried || [], situation:answers.situation || [],
         start:answers.start || '', heard:answers.heard || [], messages:answers.messages || '', leaks:answers.leaks || [] } };
@@ -650,6 +663,7 @@ async function submitGate(e){
       src:SRC, who:res.who, track:res.track, pattern:res.pattern.name, silence:res.silence, safety:res.safety,
       band:res.band ? res.band.label : null, fields:res.fields, hook,
       utm: Object.fromEntries([...QS].filter(([k])=>/^utm_/i.test(k))),
+      ...metaIds(), page: location.origin + location.pathname,
       // browser time zone: lets a follow-up text land in the parent's own daytime (the worker keeps real zones only)
       tz: (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(err){ return undefined; } })() };
     const saved = await postLead(payload);

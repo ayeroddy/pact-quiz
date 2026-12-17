@@ -288,6 +288,9 @@
       qualified: val('money') !== 'cant-invest',
     };
     if (known) payload.severity = known.severity;
+    // Google click ids (this page's URL, or kept with the quiz result): /apply stores them for the booked-call upload.
+    const QS = new URLSearchParams(location.search);
+    for (const k of ['gclid', 'gbraid', 'wbraid']) { const v = QS.get(k) || (quiz && quiz.click && quiz.click[k]); if (v) payload[k] = String(v).slice(0, 200); }
     if (changedFromDq) payload.changed_from = 'cant-invest'; // first answered "can't invest", then changed it on the page
     sending = true;
     const btn = $('subbtn'); btn.disabled = true; btn.textContent = 'One moment…';

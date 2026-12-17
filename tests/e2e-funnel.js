@@ -347,6 +347,31 @@ const hiddenSales = async (page) => ({
     await ctx.close();
   }
 
+  // 5b. Ad click ids: Google ids ride to the result page and into /apply (booked-call upload); Meta ids go with the lead
+  {
+    const ctx = await newContext(browser); const page = await ctx.newPage();
+    await page.goto(ORIGIN + '/?utm_source=google&utm_campaign=g1&gclid=G-123_abc&gbraid=B-9&wbraid=W-8&fbclid=F-77');
+    await answer(page, BASE_E);
+    await gate(page);
+    const u = new URL(page.url());
+    check('[click] result URL keeps gclid, gbraid, wbraid, fbclid and utm', ['gclid', 'gbraid', 'wbraid', 'fbclid', 'utm_source'].every(k => u.searchParams.get(k)), page.url());
+    const pl = JSON.parse(ctx.log.api.find(a => a.path === '/quiz-lead').body);
+    check('[click] lead carries the page and an fbc built from fbclid (same eventID r as the browser Lead)', pl.page === ORIGIN + '/' && /^fb\.1\.\d{13}\.F-77$/.test(pl.fbc || '') && fbqEvents(ctx.log, 'Lead')[0][3].eventID === pl.r, JSON.stringify({ page: pl.page, fbc: pl.fbc, fbp: pl.fbp }));
+    check('[click] Google ids kept with the quiz result on this device', await page.evaluate(() => JSON.parse(localStorage.getItem('wh_quiz')).click.gclid === 'G-123_abc'));
+    // A later visit from the result email on the same device: no ids in the URL, the stored ones still go with /apply
+    await page.goto(ORIGIN + '/call-rupture.html?r=' + pl.r);
+    await page.waitForSelector('#qr:not([hidden])');
+    await unlockByReading(page);
+    await page.click('#cb-start');
+    await page.locator('#appform .opt', { hasText: 'We can invest' }).click();
+    await page.click('#subbtn');
+    await page.waitForSelector('#approved:not([hidden])');
+    const ap = JSON.parse(ctx.log.api.find(a => a.path === '/apply').body);
+    check('[click] /apply carries gclid, gbraid, wbraid for the booked-call upload', ap.gclid === 'G-123_abc' && ap.gbraid === 'B-9' && ap.wbraid === 'W-8', JSON.stringify(ap));
+    check('[click] SubmitApplication still fires at the application, not as a booking', fbqEvents(ctx.log, 'SubmitApplication').length === 1 && fbqEvents(ctx.log, 'Schedule').length === 0);
+    await ctx.close();
+  }
+
   // 6. Qualification: qualified → calendar + one conversion; apply fails → calendar, no conversion; can't invest → resources, change answer
   {
     const ctx = await newContext(browser); const page = await ctx.newPage();

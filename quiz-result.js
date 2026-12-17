@@ -110,7 +110,7 @@
 
   function carry() {
     const out = new URLSearchParams();
-    for (const [k, v] of QS) if (/^utm_/i.test(k) || k === 'fbclid' || k === 'src') out.set(k, v);
+    for (const [k, v] of QS) if (/^utm_/i.test(k) || /^(fbclid|gclid|gbraid|wbraid)$/.test(k) || k === 'src') out.set(k, v);
     return out.toString();
   }
   function withSrc(url, src) {
