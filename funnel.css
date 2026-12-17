@@ -193,7 +193,7 @@ footer .fine{font-size:13.5px;color:#fff;max-width:720px;margin:10px auto 0}
 .callbox .opt input{width:24px;height:24px;accent-color:var(--ink);flex:0 0 24px;margin:0}
 .callbox .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .callbox label.fl{display:block;font-size:16px;font-weight:700;color:var(--ink);margin:0 0 6px}
-.callbox input[type=text],.callbox input[type=email]{width:100%;padding:14px 16px;font-size:18px;border:2px solid var(--ink);border-radius:12px;font-family:var(--sans);background:#fff;color:var(--body)}
+.callbox input[type=text],.callbox input[type=email],.callbox input[type=tel]{width:100%;padding:14px 16px;font-size:18px;border:2px solid var(--ink);border-radius:12px;font-family:var(--sans);background:#fff;color:var(--body)}
 .callbox .err{color:var(--red);font-size:16px;font-weight:700;margin-top:10px;text-align:center}
 .callbox .done h2{font-size:clamp(23px,3.4vw,28px)}
 .callbox .done p{text-align:center;max-width:600px;margin-left:auto;margin-right:auto}

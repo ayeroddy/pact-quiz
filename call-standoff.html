@@ -166,6 +166,13 @@ document.head.appendChild(s);
                 <div><label class="fl" for="email">Email</label><input type="email" id="email" autocomplete="email" inputmode="email"></div>
               </div>
             </div>
+            <!-- The phone number is asked here, before the calendar: GoHighLevel's own booking form let 3 of 86 quiz
+                 bookings through with no number or a short one (Dec 2-13 2026). Hidden when the quiz already holds a
+                 full number. It is handed to the booking form, already filled in, and to the booked page, which has the
+                 backend save it on the contact if the booking form did not (the number never goes to /apply). -->
+            <div class="q" id="app-phone" hidden><label class="title" for="cphone">Best phone number for your call</label>
+              <input type="tel" id="cphone" placeholder="(555) 555-5555" autocomplete="tel" inputmode="tel">
+            </div>
             <button class="btn" id="subbtn" type="submit"><span>See available call times<small>Your answers go to Catherine’s team so they can prepare for your family</small></span></button>
             <div class="err" id="err" role="alert" hidden>Please choose an answer above.</div>
             <p class="cb-trust">🔒 Private &amp; confidential · reviewed by a real human on Catherine's team</p>

@@ -96,7 +96,7 @@ const BASE_S = { 'Who are you': 'My daughter', 'Where do things stand': 'still t
 const START_TEXT = { fade: 'no fight', rupture: 'one event', rewrite: 'childhood I don', household: 'met h', shielded: 'named something', standoff: 'falling-out', unsure: 'not sure' };
 
 async function gate(page, first = 'Pat', email = 'pat@example.com') {
-  await page.fill('#g-fname', first); await page.fill('#g-email', email); await page.fill('#g-phone', '(555) 123-4567');
+  await page.fill('#g-fname', first); await page.fill('#g-email', email); await page.fill('#g-phone', '(555) 234-5678');
   await Promise.all([page.waitForURL(/call-.*\.html/, { timeout: 10000 }), page.click('#g-btn')]);
   await page.waitForSelector('#qr:not([hidden])');
 }
@@ -371,6 +371,7 @@ const hiddenSales = async (page) => ({
     check('[call] Google Ads conversion once', ctx.log.gtag.filter(a => a[0] === 'event' && a[1] === 'conversion').length === 1);
     const src = await page.locator('#calframe').getAttribute('src');
     check('[call] calendar loads prefilled with name and email', src.startsWith('https://api.leadconnectorhq.com/widget/booking/') && src.includes('email=pat%40example.com'), src);
+    check('[phone] quiz already holds a full number: not asked again, handed to the calendar as +1 and ten digits', src.includes('phone=%2B15552345678') && !(await page.locator('#app-phone').isVisible()), src);
     check('[call] calendar help line shown', await page.locator('.cal-help').isVisible());
     await page.screenshot({ path: path.join(SHOTS, 'desktop-calendar.png') });
     await ctx.close();
@@ -515,6 +516,45 @@ const hiddenSales = async (page) => ({
     await ctx.close();
   }
 
+  // 6c. Phone before the calendar (GoHighLevel's own form let bookings through with no number): asked only when the quiz
+  //     holds no full number, required for a call, handed to the calendar and the booked page as +1 and ten digits.
+  {
+    const ctx = await newContext(browser); const page = await ctx.newPage();
+    await page.goto(ORIGIN + '/');
+    await answer(page, BASE_E); await gate(page);
+    await page.evaluate(() => { const q = JSON.parse(localStorage.getItem('wh_quiz')); q.phone = '555-12'; localStorage.setItem('wh_quiz', JSON.stringify(q)); });
+    await page.reload(); await page.waitForSelector('#qr:not([hidden])');
+    await unlockByReading(page);
+    await page.click('#cb-start');
+    check('[phone] no full number from the quiz: phone field shown before the calendar', await page.locator('#app-phone').isVisible());
+    await page.locator('#appform .opt', { hasText: 'We can invest' }).click();
+    await page.click('#subbtn');
+    const e1 = await page.locator('#err').innerText();
+    check('[phone] call without a number is stopped, nothing sent', /phone number/.test(e1) && !ctx.log.api.some(a => a.path === '/apply'), e1);
+    await page.fill('#cphone', '415 555 2671');
+    await page.click('#subbtn');
+    await page.waitForSelector('#approved:not([hidden])');
+    const src = await page.locator('#calframe').getAttribute('src');
+    const wc = await page.evaluate(() => JSON.parse(localStorage.getItem('wh_call')));
+    const ap = JSON.parse(ctx.log.api.find(a => a.path === '/apply').body);
+    check('[phone] typed number goes to the calendar and the booked page as +14155552671, not to /apply', src.includes('phone=%2B14155552671') && wc.phone === '+14155552671' && ap.phone !== '+14155552671', src + ' ' + JSON.stringify(wc) + ' ' + ap.phone);
+    await ctx.close();
+  }
+  {
+    const ctx = await newContext(browser); const page = await ctx.newPage();
+    await page.goto(ORIGIN + '/');
+    await answer(page, BASE_E); await gate(page);
+    await page.evaluate(() => { const q = JSON.parse(localStorage.getItem('wh_quiz')); delete q.phone; localStorage.setItem('wh_quiz', JSON.stringify(q)); });
+    await page.reload(); await page.waitForSelector('#qr:not([hidden])');
+    await unlockByReading(page);
+    await page.click('#cb-start');
+    await page.locator('#appform .opt', { hasText: 'invest anything' }).click();
+    await page.click('#subbtn');
+    await page.waitForSelector('#received:not([hidden])');
+    check('[phone] "can\'t invest" needs no phone number', ctx.log.api.filter(a => a.path === '/apply').length === 1);
+    await ctx.close();
+  }
+
   // 7. Stale result: a saved result never stands in for another link's result
   {
     const ctx = await newContext(browser); const page = await ctx.newPage();
@@ -536,8 +576,10 @@ const hiddenSales = async (page) => ({
     const start = new Date(Date.now() + 2 * 864e5).toISOString(), end = new Date(Date.now() + 2 * 864e5 + 30 * 6e4).toISOString();
     const ctx = await newContext(browser, { mock: { appt: { start, end } } }); const page = await ctx.newPage();
     await page.goto(ORIGIN + '/booked.html');
-    await page.evaluate(() => localStorage.setItem('wh_call', JSON.stringify({ first: 'Pat', email: 'pat@example.com', ts: Date.now() })));
+    await page.evaluate(() => localStorage.setItem('wh_call', JSON.stringify({ first: 'Pat', email: 'pat@example.com', phone: '+14155552671', ts: Date.now() })));
     await page.reload(); await page.waitForTimeout(1200);
+    const ask1 = ctx.log.api.filter(a => a.path === '/quiz-appt').map(a => JSON.parse(a.body));
+    check('[booked] phone from the call page sent with the lookup, then dropped from the device', ask1.length === 1 && ask1[0].phone === '+14155552671' && !(await page.evaluate(() => JSON.parse(localStorage.getItem('wh_call')).phone)), JSON.stringify(ask1));
     check('[booked] confirmed appointment → Schedule once', fbqEvents(ctx.log, 'Schedule').length === 1 && String(fbqEvents(ctx.log, 'Schedule')[0][3].eventID).startsWith('qsched:'));
     const when = await page.locator('#bk-when').innerText();
     check('[booked] call time shown in the parent’s time zone', when.startsWith('Your call:'), when);
@@ -546,6 +588,7 @@ const hiddenSales = async (page) => ({
     await page.screenshot({ path: path.join(SHOTS, 'phone-booked.png') }).catch(() => {});
     await page.reload(); await page.waitForTimeout(1200);
     check('[booked] reload adds no second Schedule', fbqEvents(ctx.log, 'Schedule').length === 1);
+    check('[booked] reload does not send the phone again', ctx.log.api.filter(a => a.path === '/quiz-appt').slice(1).every(a => !JSON.parse(a.body).phone));
     await ctx.close();
   }
   {

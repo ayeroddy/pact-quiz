@@ -194,6 +194,11 @@
       severity: ({ silence: 3, gatekeeper: 3, cold: 2, tense: 1 })[relationship] + durPts + (grandchildren === 'blocked' ? 3 : 0) };
   }
   // "We can't invest anything right now" is remembered for 30 days for that person (their email), not the whole device.
+  // A number the team can dial, in the shape the booking form takes: +1 and ten digits for the US and Canada, or a
+  // number typed with a + and another country's code. Anything else comes back empty.
+  const fullPhone = p => { const raw = String(p || '').trim(), d = raw.replace(/\D/g, '');
+    return /^[2-9]\d{2}[2-9]\d{6}$/.test(d) ? '+1' + d : /^1[2-9]\d{2}[2-9]\d{6}$/.test(d) ? '+' + d
+      : (raw[0] === '+' && d[0] !== '1' && d.length >= 8 && d.length <= 15) ? '+' + d : ''; };
   const DQ_KEY = 'wh_call_dq';
   function dq() {
     try {
@@ -227,6 +232,7 @@
     needContact = !(quiz && quiz.first && quiz.email);
     $('app-contact').hidden = !needContact;
     if (needContact && quiz && quiz.first && !$('fname').value) $('fname').value = quiz.first;
+    $('app-phone').hidden = !!fullPhone(quiz && quiz.phone);
     if (dq()) { showReceived(); }
     else {
       // Book tapped and the money question is on screen: counted once per page load (the /quiz/kpi funnel).
@@ -270,6 +276,8 @@
     const first = needContact ? $('fname').value.trim() : quiz.first;
     const email = needContact ? $('email').value.trim() : quiz.email;
     if (!first || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please add your first name and email so we can confirm your call.');
+    const callPhone = fullPhone(quiz && quiz.phone) || fullPhone($('cphone').value);
+    if (val('money') !== 'cant-invest' && !callPhone) return fail('Please add the best phone number for your call, with the area code.');
     $('err').hidden = true;
     const answers = known ? { relationship: known.relationship, duration: known.duration, grandchildren: known.grandchildren, tried: known.tried } : {};
     answers.money = val('money');
@@ -303,8 +311,9 @@
       put('wh_app_fired', appId);
     }
     $('ap-name').textContent = payload.first_name;
-    // booked.html (where the [Q] calendar sends them after booking) greets them by name and confirms the booking.
-    put('wh_call', JSON.stringify({ first: payload.first_name, email: payload.email, ts: Date.now() }));
+    // booked.html (where the [Q] calendar sends them after booking) greets them by name, confirms the booking, and sends
+    // the phone to the worker so the contact has it even when the booking form sent none.
+    put('wh_call', JSON.stringify({ first: payload.first_name, email: payload.email, phone: callPhone, ts: Date.now() }));
     $('approved').hidden = false;
     pin();
     const cal = $('calframe');
@@ -315,7 +324,7 @@
       cal.replaceWith(ph);
     } else {
       // Pass the applicant through so the GHL booking form arrives prefilled — they only pick a time and confirm.
-      const who = { first_name: payload.first_name, email: payload.email }; if (payload.phone) who.phone = payload.phone;
+      const who = { first_name: payload.first_name, email: payload.email, phone: callPhone };
       cal.src = CAL + '?' + new URLSearchParams(who).toString();
       // GHL's own embed script (iframe-resizer) grows the frame to the widget's full height, so nothing scrolls inside it.
       new MutationObserver(() => { if (cal.style.height) cal.classList.add('sized'); }).observe(cal, { attributes: true, attributeFilter: ['style'] });

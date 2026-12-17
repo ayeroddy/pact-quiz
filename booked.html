@@ -162,7 +162,8 @@ document.head.appendChild(s);
   // The [Q] calendar redirects here after a booking. If the booking widget loaded this inside its frame, go full page.
   if (window.top !== window.self){ try { window.top.location.replace(window.location.href); } catch(e){} }
   var LIVE = /parentingadultstoday\.com$/.test(location.hostname);
-  // wh_call is written by the call page when a qualified parent reaches the calendar (first name + email, this device only).
+  // wh_call is written by the call page when a qualified parent reaches the calendar (first name, email and the phone
+  // they gave for the call, this device only).
   var who = null; try { who = JSON.parse(localStorage.getItem('wh_call') || 'null'); } catch(e){}
   var first = who && who.first ? String(who.first).trim() : '';
   if (first) document.getElementById('bk-first').textContent = ', ' + first;
@@ -208,10 +209,16 @@ document.head.appendChild(s);
     } catch(e){}
     return true;
   }
+  // The same request carries the phone from the call page. GoHighLevel's booking form has booked parents with a blank
+  // phone, so the worker saves this one on the contact when the contact has none. Once the worker has found the booking
+  // the phone is dropped from this device's record, so a reload does not send it again.
+  var phone = who && who.phone ? String(who.phone) : '';
   function askCal(n){
-    fetch('https://pact-funnel-api.alex-f42.workers.dev/quiz-appt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email }) })
+    var ask = { email: email }; if (phone) ask.phone = phone;
+    fetch('https://pact-funnel-api.alex-f42.workers.dev/quiz-appt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ask) })
       .then(function(r){ return r.json(); })
       .then(function(j){
+        if (j && j.start && phone){ phone = ''; try { delete who.phone; localStorage.setItem('wh_call', JSON.stringify(who)); } catch(e){} }
         if (j && j.start && showCal(j)){ fireSchedule(); try { localStorage.setItem('wh_appt', JSON.stringify({ email: email, start: j.start, end: j.end })); } catch(e){} return; }
         if (n < 2) setTimeout(function(){ askCal(n + 1); }, 4000); // the booking can take a few seconds to show up
         else calHelp();
